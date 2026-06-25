@@ -1,4 +1,4 @@
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { 
   Globe, 
   BookOpen, 
@@ -16,384 +16,404 @@ import {
   Lightbulb,
   Zap,
   Flame,
-  Droplet,
   ShieldCheck,
-  ClipboardList
+  Layers,
+  FlaskConical,
+  Cpu,
+  Play,
+  Check,
+  AlertCircle,
+  Timer,
+  ChevronRight,
+  Volume2
 } from "lucide-react";
 
-// 20 knowledge consolidation questions
-const quizQuestions = [
-  {
-    id: 1,
-    question_vi: "Kim loại nào sau đây có tính dẻo cao nhất, có thể dát mỏng đến mức ánh sáng có thể đi qua?",
-    question_en: "Which of the following metals has the highest malleability, capable of being hammered so thin that light can pass through?",
-    options_vi: ["Bạc (Ag)", "Đồng (Cu)", "Nhôm (Al)", "Vàng (Au)"],
-    options_en: ["Silver (Ag)", "Copper (Cu)", "Aluminum (Al)", "Gold (Au)"],
-    correctAnswer: 3,
-    explanation_vi: "Vàng (Au) là kim loại dẻo nhất, 1 gam vàng có thể dập thành lá mỏng diện tích tới 1 mét vuông.",
-    explanation_en: "Gold (Au) is the most malleable metal; 1 gram of gold can be beaten into a sheet covering 1 square meter."
-  },
-  {
-    id: 2,
-    question_vi: "Tính chất vật lí chung nào của kim loại giúp chúng có vẻ ngoài sáng lấp lánh dưới ánh sáng?",
-    question_en: "Which general physical property of metals makes them appear shiny and reflect light under illumination?",
-    options_vi: ["Tính dẻo", "Tính dẫn điện", "Tính dẫn nhiệt", "Ánh kim"],
-    options_en: ["Malleability", "Electrical conductivity", "Thermal conductivity", "Metallic luster"],
-    correctAnswer: 3,
-    explanation_vi: "Ánh kim là hiện tượng các electron tự do trên bề mặt hấp thụ và phản xạ ngược lại hầu hết các tia sáng chiếu tới có bước sóng nhìn thấy được.",
-    explanation_en: "Metallic luster occurs when free electrons on the surface absorb and reflect back almost all wavelengths of visible light."
-  },
-  {
-    id: 3,
-    question_vi: "Nguyên nhân chủ yếu gây ra các tính chất vật lí chung của kim loại (dẫn điện, dẫn nhiệt, tính dẻo, ánh kim) là gì?",
-    question_en: "What is the primary cause of the general physical properties of metals (electrical/thermal conductivity, malleability, metallic luster)?",
-    options_vi: ["Sự hiện diện của các electron tự do", "Mật độ nguyên tử cực kỳ cao", "Do liên kết cộng hóa trị bền vững", "Do các ion dương chuyển động tự do"],
-    options_en: ["The presence of free electrons", "Extremely high atomic density", "Strong covalent bonds", "The free movement of positive ions"],
-    correctAnswer: 0,
-    explanation_vi: "Các electron tự do di chuyển hỗn loạn trong toàn bộ mạng tinh thể kim loại là tác nhân chính gây ra các tính chất vật lí chung của kim loại.",
-    explanation_en: "Free electrons moving randomly throughout the metallic lattice are the main agents responsible for the general physical properties of metals."
-  },
-  {
-    id: 4,
-    question_vi: "Kim loại nào dẫn điện tốt nhất trong số các kim loại sau đây?",
-    question_en: "Which of the following metals is the best conductor of electricity?",
-    options_vi: ["Đồng (Cu)", "Nhôm (Al)", "Bạc (Ag)", "Sắt (Fe)"],
-    options_en: ["Copper (Cu)", "Aluminum (Al)", "Silver (Ag)", "Iron (Fe)"],
-    correctAnswer: 2,
-    explanation_vi: "Bạc (Ag) dẫn điện tốt nhất, tiếp theo lần lượt là Đồng (Cu), Vàng (Au), Nhôm (Al), và Sắt (Fe).",
-    explanation_en: "Silver (Ag) has the highest electrical conductivity, followed by Copper (Cu), Gold (Au), Aluminum (Al), and Iron (Fe)."
-  },
-  {
-    id: 5,
-    question_vi: "Tại sao dây dẫn điện cao thế ngoài trời thường làm bằng nhôm (mặc dù nhôm dẫn điện kém hơn đồng)?",
-    question_en: "Why are high-voltage overhead power lines typically made of aluminum (even though aluminum conducts electricity worse than copper)?",
-    options_vi: ["Vì nhôm dẻo hơn đồng", "Vì nhôm nhẹ hơn đồng và giá thành rẻ hơn", "Vì nhôm dẫn nhiệt tốt hơn đồng", "Vì nhôm có ánh kim đẹp hơn"],
-    options_en: ["Because aluminum is more malleable than copper", "Because aluminum is lighter than copper and more cost-effective", "Because aluminum conducts heat better than copper", "Because aluminum has a more beautiful luster"],
-    correctAnswer: 1,
-    explanation_vi: "Nhôm nhẹ hơn đồng nhiều (khối lượng riêng nhỏ hơn) và giá thành rẻ hơn rất nhiều, giúp giảm tải trọng cho hệ thống cột điện cao thế và tiết kiệm chi phí.",
-    explanation_en: "Aluminum is much lighter (lower density) and far cheaper than copper, reducing the weight load on power pylons and saving massive material costs."
-  },
-  {
-    id: 6,
-    question_vi: "Kim loại nào có nhiệt độ nóng chảy cao nhất, thường được dùng làm dây tóc bóng đèn sợi đốt?",
-    question_en: "Which metal has the highest melting point and is commonly used for incandescent bulb filaments?",
-    options_vi: ["Sắt (Fe)", "Tungsten / Vonfram (W)", "Đồng (Cu)", "Crom (Cr)"],
-    options_en: ["Iron (Fe)", "Tungsten (W)", "Copper (Cu)", "Chromium (Cr)"],
-    correctAnswer: 1,
-    explanation_vi: "Vonfram (W) có nhiệt độ nóng chảy cao nhất khoảng 3422 °C, giúp dây tóc bóng đèn chịu được nhiệt độ cao khi phát sáng mà không bị nóng chảy.",
-    explanation_en: "Tungsten (W) has the highest melting point (about 3422 °C), preventing the filament from melting while glowing at high temperatures."
-  },
-  {
-    id: 7,
-    question_vi: "Kim loại duy nhất tồn tại ở trạng thái lỏng ở điều kiện thường (khoảng 25 °C) là gì?",
-    question_en: "What is the only metal that exists in a liquid state under normal ambient conditions (around 25 °C)?",
-    options_vi: ["Thủy ngân (Hg)", "Chì (Pb)", "Kẽm (Zn)", "Natri (Na)"],
-    options_en: ["Mercury (Hg)", "Lead (Pb)", "Zinc (Zn)", "Sodium (Na)"],
-    correctAnswer: 0,
-    explanation_vi: "Thủy ngân (Hg) có nhiệt độ nóng chảy cực thấp (-38,83 °C), do đó ở nhiệt độ phòng nó là chất lỏng duy nhất trong họ kim loại.",
-    explanation_en: "Mercury (Hg) has an extremely low melting point (-38.83 °C), which makes it the only metal in a liquid state at room temperature."
-  },
-  {
-    id: 8,
-    question_vi: "Kim loại nào cứng nhất, có thể dùng để cắt kính và phủ lên bề mặt kim loại khác để tăng độ bền, chống trầy xước?",
-    question_en: "Which metal is the hardest, capable of cutting glass and plated onto other metals to increase durability and prevent scratches?",
-    options_vi: ["Sắt (Fe)", "Crom (Cr)", "Vàng (Au)", "Chì (Pb)"],
-    options_en: ["Iron (Fe)", "Chromium (Cr)", "Gold (Au)", "Lead (Pb)"],
-    correctAnswer: 1,
-    explanation_vi: "Crom (Cr) là kim loại cứng nhất trong tất cả các kim loại (đạt 9/10 trên thang độ cứng Mohs, có thể rạch được thủy tinh).",
-    explanation_en: "Chromium (Cr) is the hardest of all metals, scoring 9 on the Mohs hardness scale (it can easily scratch glass)."
-  },
-  {
-    id: 9,
-    question_vi: "Kim loại nào mềm nhất, ta có thể dễ dàng dùng dao thường để cắt như cắt sáp?",
-    question_en: "Which metals are the softest, easily cut with an ordinary kitchen knife like wax?",
-    options_vi: ["Đồng và Nhôm", "Sắt và Niken", "Các kim loại kiềm như Kali (K), Natri (Na)", "Crom và Vonfram"],
-    options_en: ["Copper and Aluminum", "Iron and Nickel", "Alkali metals like Potassium (K) and Sodium (Na)", "Chromium and Tungsten"],
-    correctAnswer: 2,
-    explanation_vi: "Các kim loại kiềm (như Li, Na, K, Rb, Cs) rất mềm, có thể dễ dàng cắt được bằng dao thường do liên kết kim loại yếu và mật độ nguyên tử loãng.",
-    explanation_en: "Alkali metals (like Li, Na, K) are extremely soft and easily cut with a knife because of their weak metallic bonds."
-  },
-  {
-    id: 10,
-    question_vi: "Kim loại nào nhẹ nhất (có khối lượng riêng nhỏ nhất) trong tất cả các kim loại?",
-    question_en: "Which metal is the lightest (has the lowest density) among all metals?",
-    options_vi: ["Nhôm (Al)", "Liti (Li)", "Natri (Na)", "Kẽm (Zn)"],
-    options_en: ["Aluminum (Al)", "Lithium (Li)", "Sodium (Na)", "Zinc (Zn)"],
-    correctAnswer: 1,
-    explanation_vi: "Liti (Li) có khối lượng riêng chỉ khoảng 0,534 g/cm3, nhẹ hơn cả nước và là kim loại nhẹ nhất trong tự nhiên.",
-    explanation_en: "Lithium (Li) has a density of only 0.534 g/cm3, which is lighter than water and makes it the lightest metal."
-  },
-  {
-    id: 11,
-    question_vi: "Khi đun nóng một đầu thanh kim loại, đầu kia cũng nhanh chóng nóng lên. Hiện tượng này giải thích bằng tính chất gì?",
-    question_en: "When heating one end of a metal bar, the other end quickly warms up. This is explained by which property?",
-    options_vi: ["Tính dẻo", "Tính dẫn điện", "Tính dẫn nhiệt", "Ánh kim"],
-    options_en: ["Malleability", "Electrical conductivity", "Thermal conductivity", "Metallic luster"],
-    correctAnswer: 2,
-    explanation_vi: "Đây là tính dẫn nhiệt của kim loại. Các electron tự do truyền động năng nhiệt nhanh chóng từ vùng nóng hơn sang vùng lạnh hơn nhờ sự chuyển động hỗn loạn.",
-    explanation_en: "This is the thermal conductivity of metals. Free electrons transfer heat energy quickly from hotter to cooler regions."
-  },
-  {
-    id: 12,
-    question_vi: "Những kim loại có khối lượng riêng lớn hơn 5 g/cm³ được phân loại là gì?",
-    question_en: "Metals with a density greater than 5 g/cm³ are classified as what?",
-    options_vi: ["Kim loại nhẹ", "Kim loại nặng", "Kim loại dẻo", "Phi kim loại"],
-    options_en: ["Light metals", "Heavy metals", "Malleable metals", "Non-metals"],
-    correctAnswer: 1,
-    explanation_vi: "Kim loại có khối lượng riêng nhỏ hơn 5 g/cm³ là kim loại nhẹ (như Li, Na, Al). Lớn hơn hoặc bằng 5 g/cm³ là kim loại nặng (như Fe, Cu, Pb).",
-    explanation_en: "Metals with density < 5 g/cm³ are light metals (e.g., Li, Na, Al), while those with density ≥ 5 g/cm³ are heavy metals (e.g., Fe, Cu, Pb)."
-  },
-  {
-    id: 13,
-    question_vi: "Kim loại nào nặng nhất (có khối lượng riêng lớn nhất) đã được phát hiện?",
-    question_en: "What is the heaviest (highest density) metal discovered?",
-    options_vi: ["Chì (Pb)", "Vàng (Au)", "Osmi (Os)", "Thủy ngân (Hg)"],
-    options_en: ["Lead (Pb)", "Gold (Au)", "Osmium (Os)", "Mercury (Hg)"],
-    correctAnswer: 2,
-    explanation_vi: "Osmi (Os) là kim loại nặng nhất với khối lượng riêng cực lớn khoảng 22,59 g/cm³, gấp gần 2 lần chì và nặng hơn vàng.",
-    explanation_en: "Osmium (Os) is the densest metal known, with an incredibly high density of 22.59 g/cm³, nearly twice that of lead."
-  },
-  {
-    id: 14,
-    question_vi: "Bạc dẫn điện tốt hơn đồng, nhưng tại sao ruột dây điện thông thường trong gia đình lại dùng đồng?",
-    question_en: "Silver is a better conductor than copper, but why are standard household electrical wires made of copper?",
-    options_vi: ["Vì đồng dẻo hơn bạc nhiều", "Vì bạc quá đắt tiền và khan hiếm", "Vì bạc phản ứng mạnh với không khí hơn đồng", "Vì đồng dẫn nhiệt kém hơn bạc"],
-    options_en: ["Because copper is much more malleable than silver", "Because silver is too expensive and scarce", "Because silver reacts more strongly with air than copper", "Because copper conducts less heat than silver"],
-    correctAnswer: 1,
-    explanation_vi: "Bạc là kim loại quý có giá thành cực kỳ cao. Đồng là kim loại phổ biến, dẫn điện tốt thứ hai và có giá cả hợp lý phù hợp cho mạng lưới truyền tải đại trà.",
-    explanation_en: "Silver is a highly expensive precious metal. Copper is abundant, conducts almost as well as silver, and is far more economical for mass deployment."
-  },
-  {
-    id: 15,
-    question_vi: "Thiết bị đo nhiệt độ (nhiệt kế y tế thường) ứng dụng tính chất gì của thủy ngân?",
-    question_en: "What property of mercury is utilized in typical medical glass thermometers?",
-    options_vi: ["Khả năng dẫn điện cực tốt", "Màu sắc ánh kim lấp lánh", "Sự giãn nở vì nhiệt đều đặn ở thể lỏng", "Tính độc hại khi bay hơi"],
-    options_en: ["Excellent electrical conductivity", "Metallic silver luster", "Uniform thermal expansion in the liquid state", "Toxicity when evaporated"],
-    correctAnswer: 2,
-    explanation_vi: "Thủy ngân ở thể lỏng giãn nở rất nhạy và đều đặn theo nhiệt độ, giúp chỉ thị chính xác chỉ số nhiệt độ của cơ thể con người.",
-    explanation_en: "Liquid mercury expands and contracts very uniformly and sensitively with temperature, providing highly accurate body temperature readings."
-  },
-  {
-    id: 16,
-    question_vi: "Nồi, chảo nấu ăn bằng nhôm hay inox (thép không gỉ) có ưu điểm gì dựa trên tính chất vật lí của kim loại?",
-    question_en: "What advantage do aluminum or stainless steel cooking pots and pans have based on physical properties of metals?",
-    options_vi: ["Nhẹ và dẫn nhiệt tốt, giúp thức ăn chín nhanh", "Có ánh kim đẹp mắt để trang trí", "Có tính dẻo để dễ uốn nắn", "Có khả năng cách nhiệt tốt"],
-    options_en: ["Lightweight and conduct heat well, helping food cook quickly", "Beautiful metallic luster for decoration", "High malleability to shape easily", "Excellent thermal insulation"],
-    correctAnswer: 0,
-    explanation_vi: "Nhôm và inox dẫn nhiệt rất tốt và bền bỉ, giúp truyền nhiệt nhanh chóng từ bếp vào thức ăn, tối ưu thời gian nấu nướng và tiết kiệm năng lượng.",
-    explanation_en: "Aluminum and stainless steel conduct heat well and are lightweight, transferring heat quickly from the stove to food, saving time and fuel."
-  },
-  {
-    id: 17,
-    question_vi: "Để sản xuất các chi tiết trong động cơ phản lực hoặc tàu vũ trụ chịu ma sát và nhiệt độ cực cao, người ta thường dùng hợp kim chứa kim loại nào?",
-    question_en: "To manufacture components for jet engines or spacecraft subjected to extreme friction and temperature, alloys containing which metal are preferred?",
-    options_vi: ["Thủy ngân (Hg)", "Vonfram (W) hoặc Titan (Ti)", "Natri (Na)", "Chì (Pb)"],
-    options_en: ["Mercury (Hg)", "Tungsten (W) or Titanium (Ti)", "Sodium (Na)", "Lead (Pb)"],
-    correctAnswer: 1,
-    explanation_vi: "Vonfram và Titan có nhiệt độ nóng chảy rất cao, siêu cứng và độ bền cơ học xuất sắc dưới áp lực và nhiệt độ khắc nghiệt.",
-    explanation_en: "Tungsten and Titanium possess exceptionally high melting points, rigidity, and structural strength, suitable for aerospace extreme applications."
-  },
-  {
-    id: 18,
-    question_vi: "Tại sao người ta có thể dát mỏng những lá vàng mỏng đến mức dùng để trang trí món ăn (bánh dát vàng, kem dát vàng)?",
-    question_en: "Why can gold be beaten into sheets so incredibly thin that they are used to decorate food (gold leaf cakes, gold ice cream)?",
-    options_vi: ["Vì vàng có tính dẻo cực kỳ cao", "Vì vàng có vị ngọt tự nhiên", "Vì vàng có tính dẫn nhiệt tốt", "Vì vàng rất nhẹ"],
-    options_en: ["Because gold possesses extremely high malleability", "Because gold has a natural sweet taste", "Because gold is a good heat conductor", "Because gold is very light"],
-    correctAnswer: 0,
-    explanation_vi: "Vàng dẻo đến mức có thể dát mỏng chỉ dày khoảng 0,0001 mm mà không bị rách, hoàn toàn vô hại và sang trọng để dùng trong nghệ thuật trang trí ẩm thực.",
-    explanation_en: "Gold is so malleable that it can be hammered to a thickness of about 0.0001 mm without tearing, making it perfectly safe and elegant for culinary craft."
-  },
-  {
-    id: 19,
-    question_vi: "Kim loại nào thường được mạ lên tay nắm cửa, vòi nước inox để chống rỉ sét và tạo vẻ sáng bóng, sang trọng?",
-    question_en: "Which metal is commonly plated onto door handles and faucets to prevent rusting and create a shiny, premium finish?",
-    options_vi: ["Đồng (Cu)", "Crom (Cr)", "Sắt (Fe)", "Chì (Pb)"],
-    options_en: ["Copper (Cu)", "Chromium (Cr)", "Iron (Fe)", "Lead (Pb)"],
-    correctAnswer: 1,
-    explanation_vi: "Crom có ánh kim sáng bóng, rất cứng và tự hình thành lớp màng oxit bền vững giúp bảo vệ phần sắt/inox bên dưới không bị ăn mòn rỉ sét.",
-    explanation_en: "Chromium has a shiny luster, is extremely hard, and forms a stable protective oxide layer that prevents the underlying metal from rusting."
-  },
-  {
-    id: 20,
-    question_vi: "Khi làm thí nghiệm hoặc sử dụng thiết bị, nếu nhiệt kế thủy ngân bị vỡ, chất nào sau đây được dùng để rắc lên thủy ngân để thu gom an toàn?",
-    question_en: "During experiments or equipment usage, if a mercury thermometer breaks, which of the following substances is sprinkled over the spilled mercury to collect it safely?",
-    options_vi: ["Muối ăn (NaCl)", "Cát khô (SiO2)", "Bột lưu huỳnh (S)", "Nước (H2O)"],
-    options_en: ["Table salt (NaCl)", "Dry sand (SiO2)", "Sulfur powder (S)", "Water (H2O)"],
-    correctAnswer: 2,
-    explanation_vi: "Lưu huỳnh dạng bột phản ứng ngay lập tức với thủy ngân lỏng ở điều kiện thường tạo thành chất rắn màu đen HgS không bay hơi và không độc hại, dễ quét dọn.",
-    explanation_en: "Sulfur powder reacts instantly with liquid mercury at room temperature to form solid mercury(II) sulfide (HgS) which is non-volatile, non-toxic, and easy to clean up."
-  }
+// Types
+interface WordCloudWord {
+  text: string;
+  count: number;
+}
+
+// III. TỪ VỰNG TRỌNG TÂM (Key Vocabulary)
+const keyVocabList = [
+  { en: "metal", vi: "kim loại", type: "Noun", phonetic: "/ˈmetl/", example_en: "Iron is a common metal used in construction.", example_vi: "Sắt là một kim loại phổ biến được sử dụng trong xây dựng." },
+  { en: "malleable", vi: "có tính dẻo", type: "Adjective", phonetic: "/ˈmæliəbl/", example_en: "Gold is highly malleable and can be beaten into thin sheets.", example_vi: "Vàng rất dẻo và có thể dát thành những lá mỏng." },
+  { en: "malleability", vi: "tính dẻo", type: "Noun", phonetic: "/ˌmæliəˈbɪləti/", example_en: "Malleability is an important property of copper.", example_vi: "Tính dẻo là một tính chất quan trọng của đồng." },
+  { en: "conduct electricity", vi: "dẫn điện", type: "Verb phrase", phonetic: "/kənˈdʌkt ɪˌlekˈtrɪsəti/", example_en: "Copper wires are used to conduct electricity.", example_vi: "Dây đồng được dùng để dẫn điện." },
+  { en: "conduct heat", vi: "dẫn nhiệt", type: "Verb phrase", phonetic: "/kənˈdʌkt hiːt/", example_en: "Aluminum pots conduct heat very quickly.", example_vi: "Xoong nồi bằng nhôm dẫn nhiệt rất nhanh." },
+  { en: "metallic lustre", vi: "ánh kim", type: "Noun", phonetic: "/məˈtælɪk ˈlʌstə(r)/", example_en: "Polished silver shows a brilliant metallic lustre.", example_vi: "Bạc được đánh bóng thể hiện ánh kim rực rỡ." },
+  { en: "shiny", vi: "sáng bóng", type: "Adjective", phonetic: "/ˈʃaɪni/", example_en: "The new gold ring is very shiny.", example_vi: "Chiếc nhẫn vàng mới rất sáng bóng." },
+  { en: "bend", vi: "uốn cong", type: "Verb", phonetic: "/bend/", example_en: "You can bend the copper wire easily.", example_vi: "Bạn có thể uốn cong dây đồng một cách dễ dàng." },
+  { en: "hammer", vi: "búa", type: "Noun/Verb", phonetic: "/ˈhæmə(r)/", example_en: "Use a hammer to test the malleability of the metal.", example_vi: "Sử dụng búa để kiểm tra tính dẻo của kim loại." },
+  { en: "wire", vi: "dây điện", type: "Noun", phonetic: "/ˈwaɪə(r)/", example_en: "The electrical wire is made of copper.", example_vi: "Dây điện được làm bằng đồng." },
+  { en: "spoon", vi: "thìa", type: "Noun", phonetic: "/spuːn/", example_en: "The stainless steel spoon conducts heat when placed in hot soup.", example_vi: "Thìa inox dẫn nhiệt khi đặt trong súp nóng." },
+  { en: "jewellery", vi: "trang sức", type: "Noun", phonetic: "/ˈdʒuːəlri/", example_en: "Gold and silver are widely used to make jewellery.", example_vi: "Vàng và bạc được sử dụng rộng rãi để chế tác trang sức." }
 ];
 
 export default function App() {
-  // Global bilingual toggle state matching the Streamlit app
+  // Global Bilingual Mode Toggle
   const [showEnglish, setShowEnglish] = useState(true);
+  
+  // Current step state (1 to 6)
+  const [currentStep, setCurrentStep] = useState(1);
 
-  // States for student response recording in Section 2
-  const [studentInput, setStudentInput] = useState("");
-  const [recordedInputs, setRecordedInputs] = useState<string[]>([]);
+  // Vocabulary states
+  const [activeVocabTab, setActiveVocabTab] = useState<"table" | "flashcards">("table");
+  const [flashcardIndex, setFlashcardIndex] = useState(0);
+  const [flashcardFlipped, setFlashcardFlipped] = useState(false);
+  const [vocabSearch, setVocabSearch] = useState("");
 
-  // State for Section 3 (5 interactive expander questions)
-  const [openQuestion, setOpenQuestion] = useState<number | null>(null);
+  // --- Step 1: Warm-up states ---
+  const [customWord, setCustomWord] = useState("");
+  const [brainstormedWords, setBrainstormedWords] = useState<WordCloudWord[]>([
+    { text: "shiny", count: 3 },
+    { text: "hot", count: 4 },
+    { text: "electricity", count: 5 },
+    { text: "malleable", count: 2 },
+    { text: "heavy", count: 1 },
+    { text: "hard", count: 3 },
+    { text: "sáng bóng", count: 4 },
+    { text: "dẫn điện", count: 5 },
+    { text: "nóng", count: 3 },
+    { text: "dẻo", count: 2 },
+  ]);
 
-  // Quiz states
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [score, setScore] = useState(0);
-  const [showResults, setShowResults] = useState(false);
-
-  const toggleQuestion = (index: number) => {
-    setOpenQuestion(openQuestion === index ? null : index);
+  const addBrainstormWord = (word: string) => {
+    const trimmed = word.trim().toLowerCase();
+    if (!trimmed) return;
+    setBrainstormedWords(prev => {
+      const existing = prev.find(w => w.text.toLowerCase() === trimmed);
+      if (existing) {
+        return prev.map(w => w.text.toLowerCase() === trimmed ? { ...w, count: w.count + 1 } : w);
+      }
+      return [...prev, { text: trimmed, count: 1 }];
+    });
   };
 
-  const handleAddInput = (e: FormEvent) => {
-    e.preventDefault();
-    if (studentInput.trim()) {
-      setRecordedInputs([...recordedInputs, studentInput.trim()]);
-      setStudentInput("");
-    }
-  };
-
-  const clearRecordedInputs = () => {
-    setRecordedInputs([]);
-  };
-
-  // Quiz logic handlers
-  const handleSubmitAnswer = () => {
-    if (selectedAnswer === null) return;
-    setIsSubmitted(true);
-    const isCorrect = selectedAnswer === quizQuestions[currentQuestionIndex].correctAnswer;
-    if (isCorrect) {
-      setScore(prev => prev + 1);
-    }
-  };
-
-  const handleNextQuestion = () => {
-    if (currentQuestionIndex + 1 < quizQuestions.length) {
-      setCurrentQuestionIndex(prev => prev + 1);
-      setSelectedAnswer(null);
-      setIsSubmitted(false);
+  // --- Step 2: New Content states ---
+  const [revealedConcepts, setRevealedConcepts] = useState<string[]>([]);
+  const toggleRevealConcept = (id: string) => {
+    if (revealedConcepts.includes(id)) {
+      setRevealedConcepts(prev => prev.filter(item => item !== id));
     } else {
-      setShowResults(true);
+      setRevealedConcepts(prev => [...prev, id]);
     }
   };
 
-  const handleResetQuiz = () => {
-    setCurrentQuestionIndex(0);
-    setSelectedAnswer(null);
-    setIsSubmitted(false);
-    setScore(0);
-    setShowResults(false);
+  // --- Step 3: Guided Practice states ---
+  const [reactionStep, setReactionStep] = useState(0); // 0: empty, 1: Fe added, 2: HCl added (reaction begins), 3: full reaction
+  const [guidedEquation, setGuidedEquation] = useState({ coeff: "", isCorrect: null as boolean | null });
+  const [guidedFillIn, setGuidedFillIn] = useState({ p1: "", p2: "", isCorrect: null as boolean | null });
+
+  // --- Step 4: Independent Practice states ---
+  // Station 1: Circuit simulation
+  const [selectedStation1Metal, setSelectedStation1Metal] = useState("");
+  // Station 2: Zinc + CuSO4
+  const [station2Step, setStation2Step] = useState(0); // 0: blue solution, 1: zinc added, 2: copper deposited
+  // Lab reports
+  const [labReport1, setLabReport1] = useState({ copper: "", wood: "" });
+  const [labReport2, setLabReport2] = useState({ znCu: "", isCorrect: null as boolean | null });
+
+  // --- Step 5: Output/Production states ---
+  const [selectedPresentationProperty, setSelectedPresentationProperty] = useState("malleability");
+  const [selectedPresentationMetal, setSelectedPresentationMetal] = useState("Gold");
+  const [presentationApplication, setPresentationApplication] = useState("");
+  const [presentationSlides, setPresentationSlides] = useState<Array<{property: string, metal: string, app: string, id: number}>>([]);
+  const [timerCount, setTimerCount] = useState(120);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  useEffect(() => {
+    let interval: any = null;
+    if (timerRunning && timerCount > 0) {
+      interval = setInterval(() => {
+        setTimerCount(prev => prev - 1);
+      }, 1000);
+    } else if (timerCount === 0) {
+      setTimerRunning(false);
+    }
+    return () => clearInterval(interval);
+  }, [timerRunning, timerCount]);
+
+  // --- Step 6: Assessment Exit Ticket states ---
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [assertionsAnswers, setAssertionsAnswers] = useState<Record<string, string>>({
+    a: "",
+    b: "",
+    c: "",
+    d: "",
+    e: ""
+  });
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizScore, setQuizScore] = useState(0);
+  
+  // Vocabulary matching
+  const [matchingPairs, setMatchingPairs] = useState<Record<string, string>>({
+    "metal": "",
+    "malleable": "",
+    "malleability": "",
+    "conduct electricity": "",
+    "conduct heat": "",
+    "metallic lustre": "",
+    "shiny": "",
+    "bend": "",
+    "hammer": "",
+    "wire": "",
+    "spoon": "",
+    "jewellery": "",
+  });
+  const [vocabSubmitted, setVocabSubmitted] = useState(false);
+  const [vocabScore, setVocabScore] = useState(0);
+
+  const handleStepClick = (step: number) => {
+    setCurrentStep(step);
   };
 
-  // Questions database for Section 3
-  const questions = [
+  const checkGuidedEquation = () => {
+    if (guidedEquation.coeff === "2") {
+      setGuidedEquation(prev => ({ ...prev, isCorrect: true }));
+    } else {
+      setGuidedEquation(prev => ({ ...prev, isCorrect: false }));
+    }
+  };
+
+  const checkGuidedFillIn = () => {
+    const isOk = guidedFillIn.p1.toLowerCase().trim() === "hydrogen" || guidedFillIn.p1.toLowerCase().trim() === "hidro" || guidedFillIn.p1.toLowerCase().trim() === "h2";
+    setGuidedFillIn(prev => ({ ...prev, isCorrect: isOk }));
+  };
+
+  const handleStation1Select = (metal: string) => {
+    setSelectedStation1Metal(metal);
+  };
+
+  const triggerStation2 = () => {
+    if (station2Step < 2) {
+      setStation2Step(prev => prev + 1);
+    }
+  };
+
+  const checkLabReport2 = () => {
+    if (labReport2.znCu === "zn_cu") {
+      setLabReport2(prev => ({ ...prev, isCorrect: true }));
+    } else {
+      setLabReport2(prev => ({ ...prev, isCorrect: false }));
+    }
+  };
+
+  const handleCreateSlide = (e: FormEvent) => {
+    e.preventDefault();
+    if (!presentationApplication.trim()) return;
+    setPresentationSlides([
+      ...presentationSlides,
+      {
+        property: selectedPresentationProperty,
+        metal: selectedPresentationMetal,
+        app: presentationApplication,
+        id: Date.now()
+      }
+    ]);
+    setPresentationApplication("");
+  };
+
+  // Exit Ticket Data
+  const scienceQuestions = [
     {
       id: 1,
-      title_vi: "❓ Câu hỏi 1: Nhôm & Thép uốn cong",
-      title_en: "Q1: Bending Aluminum & Steel",
-      q_vi: "Nhôm, thép - thanh nào uốn cong được mà không bị gãy? Từ đó ta rút ra kết luận gì?",
-      q_en: "Aluminum vs. steel - which bar can be bent without breaking? What conclusion can we draw from this?",
-      property_vi: "Tính dẻo",
-      property_en: "Malleability",
-      icon: <Zap className="w-4 h-4 text-emerald-600" />,
-      explanation_vi: "Kim loại có tính dẻo: Có thể dát mỏng, kéo sợi, uốn cong mà không gãy nhờ sự trượt của các lớp mạng tinh thể kim loại dưới tác dụng lực tác động bên ngoài.",
-      explanation_en: "Metals are malleable: They can be rolled into sheets, drawn into wires, or bent without fracturing because of the gliding of metal lattice planes under stress.",
+      q_vi: "Câu 1. Kim loại có những tính chất vật lý chung nào sau đây?",
+      q_en: "1. Which of the following are the general physical properties of metals?",
+      options: [
+        { text_vi: "A. Tính dẻo, tính dẫn điện, nhiệt độ nóng chảy cao.", text_en: "A. Malleability, electrical conductivity, high melting point.", val: 0 },
+        { text_vi: "B. Tính dẫn điện, tính dẫn nhiệt, có khối lượng riêng lớn và có ánh kim.", text_en: "B. Electrical conductivity, thermal conductivity, high density, and metallic lustre.", val: 1 },
+        { text_vi: "C. Tính dẻo, tính dẫn điện, tính dẫn nhiệt và có ánh kim.", text_en: "C. Malleability, electrical conductivity, thermal conductivity, and metallic lustre.", val: 2 },
+        { text_vi: "D. Tính dẻo, có ánh kim, rất cứng.", text_en: "D. Malleability, metallic lustre, very hard.", val: 3 },
+      ],
+      correct: 2,
+      explain_vi: "Kim loại có 4 tính chất vật lý chung là: tính dẻo, tính dẫn điện, tính dẫn nhiệt và có ánh kim.",
+      explain_en: "Metals have 4 general physical properties: malleability, electrical conductivity, thermal conductivity, and metallic lustre."
     },
     {
       id: 2,
-      title_vi: "❓ Câu hỏi 2: Đập búa vào đồng, gỗ, sứ",
-      title_en: "Q2: Hammering copper, wood, porcelain",
-      q_vi: "Khi dùng búa đập vào một mẩu đồng, một mẩu gỗ và một mẩu sứ, vật nào bị biến dạng (dát mỏng), vật nào bị vỡ vụn?",
-      q_en: "When hammering a piece of copper, wood, and porcelain, which one flattens (deforms), and which ones shatter?",
-      property_vi: "Tính dẻo",
-      property_en: "Malleability",
-      icon: <Zap className="w-4 h-4 text-emerald-600" />,
-      explanation_vi: "Mẩu đồng bị biến dạng (dát mỏng dẹt ra). Mẩu gỗ bị nứt/vỡ theo vân. Mẩu sứ bị vỡ vụn hoàn toàn do tính giòn và không có tính dẻo của mạng tinh thể phi kim.",
-      explanation_en: "The copper piece deforms and flattens. The wood piece cracks. The porcelain piece shatters completely due to its non-metallic crystalline structure which is highly brittle.",
+      q_vi: "Câu 2. Trong các kim loại sau đây, kim loại dẻo nhất là:",
+      q_en: "2. Among the following metals, which is the most malleable?",
+      options: [
+        { text_vi: "A. đồng (Cu).", text_en: "A. copper (Cu).", val: 0 },
+        { text_vi: "B. nhôm (Al).", text_en: "B. aluminum (Al).", val: 1 },
+        { text_vi: "C. bạc (Ag).", text_en: "C. silver (Ag).", val: 2 },
+        { text_vi: "D. vàng (Au).", text_en: "D. gold (Au).", val: 3 },
+      ],
+      correct: 3,
+      explain_vi: "Vàng (Au) là kim loại dẻo nhất (có thể dát mỏng đến mức ánh sáng có thể đi qua).",
+      explain_en: "Gold (Au) is the most malleable metal (can be beaten so thin that light can pass through)."
     },
     {
       id: 3,
-      title_vi: "❓ Câu hỏi 3: Thìa nhôm trong nước sôi",
-      title_en: "Q3: Aluminum spoon in boiling water",
-      q_vi: "Nhúng một chiếc thìa nhôm vào cốc nước sôi, một lát sau ta cầm vào tay vịn của thìa thì thấy nóng. Hiện tượng này chứng tỏ điều gì?",
-      q_en: "Insert an aluminum spoon into a cup of boiling water. After a short while, holding the handle feels hot. What does this demonstrate?",
-      property_vi: "Tính dẫn nhiệt",
-      property_en: "Thermal Conductivity",
-      icon: <Flame className="w-4 h-4 text-orange-600" />,
-      explanation_vi: "Kim loại dẫn nhiệt tốt. Nhiệt độ truyền từ vùng nóng hơn sang vùng lạnh hơn nhờ sự chuyển động hỗn loạn của các hạt electron tự do trong mạng tinh thể.",
-      explanation_en: "Metals conduct heat exceptionally well. Heat transfers from hotter areas to cooler ones via the energetic motion of free electrons.",
+      q_vi: "Câu 3. Kim loại nào sau đây dẫn điện tốt nhất?",
+      q_en: "3. Which of the following metals is the best electrical conductor?",
+      options: [
+        { text_vi: "A. Au.", text_en: "A. Au.", val: 0 },
+        { text_vi: "B. Cu.", text_en: "B. Cu.", val: 1 },
+        { text_vi: "C. Fe.", text_en: "C. Fe.", val: 2 },
+        { text_vi: "D. Ag.", text_en: "D. Ag.", val: 3 },
+      ],
+      correct: 3,
+      explain_vi: "Thứ tự dẫn điện giảm dần của một số kim loại: Ag > Cu > Au > Al > Fe.",
+      explain_en: "Decreasing order of electrical conductivity: Ag > Cu > Au > Al > Fe."
     },
     {
       id: 4,
-      title_vi: "❓ Câu hỏi 4: Kim loại làm dây điện",
-      title_en: "Q4: Metals for electrical wires",
-      q_vi: "Vì sao dây dẫn điện thường làm bằng đồng hoặc nhôm mà không làm bằng sắt?",
-      q_en: "Why are electrical transmission wires typically made of copper or aluminum instead of iron?",
-      property_vi: "Tính dẫn điện",
-      property_en: "Electrical Conductivity",
-      icon: <Zap className="w-4 h-4 text-indigo-600" />,
-      explanation_vi: "Đồng (Cu) và Nhôm (Al) có khả năng dẫn điện cao hơn nhiều so với Sắt (Fe). Sắt có điện trở suất lớn hơn, gây hao phí điện năng lớn dưới dạng tỏa nhiệt và dễ nóng chảy gây mất an toàn.",
-      explanation_en: "Copper (Cu) and Aluminum (Al) possess much higher electrical conductivity than Iron (Fe). Iron offers high electrical resistance, leading to massive energy loss via heat and increased fire risks.",
+      q_vi: "Câu 4. Kim loại được dùng phổ biến để tạo trang sức, có tác dụng bảo vệ sức khỏe là:",
+      q_en: "4. The metal commonly used to make jewelry and protect health is:",
+      options: [
+        { text_vi: "A. Đồng.", text_en: "A. Copper.", val: 0 },
+        { text_vi: "B. Bạc.", text_en: "B. Silver.", val: 1 },
+        { text_vi: "C. Sắt.", text_en: "C. Iron.", val: 2 },
+        { text_vi: "D. Sắt tây.", text_en: "D. Tin plate.", val: 3 },
+      ],
+      correct: 1,
+      explain_vi: "Bạc (Ag) thường được làm trang sức và có đặc tính diệt khuẩn, giúp cản gió độc bảo vệ sức khỏe.",
+      explain_en: "Silver (Ag) is commonly used for jewelry and has antibacterial properties that protect health."
     },
     {
       id: 5,
-      title_vi: "❓ Câu hỏi 5: Vẻ ngoài sáng lấp lánh",
-      title_en: "Q5: Shiny surfaces",
-      q_vi: "Vì sao khi quan sát bề mặt của các mẩu nhôm, đồng, sắt dưới ánh sáng ta đều thấy chúng có vẻ sáng lấp lánh?",
-      q_en: "Why do the surfaces of aluminum, copper, and iron look shiny and reflect light when observed under light?",
-      property_vi: "Ánh kim",
-      property_en: "Metallic Luster",
-      icon: <Sparkles className="w-4 h-4 text-amber-500" />,
-      explanation_vi: "Các hạt electron tự do trên bề mặt kim loại hấp thụ và phản xạ ngược lại hầu hết các tia sáng chiếu tới có bước sóng nhìn thấy được, tạo nên vẻ ngoài lấp lánh đặc trưng.",
-      explanation_en: "Free electrons on the metal surface absorb and reflect back almost all wavelengths of visible light, producing a shiny, lustrous appearance.",
-    },
+      q_vi: "Câu 5. Nhôm được dùng làm vật liệu chế tạo máy bay là do nhôm:",
+      q_en: "5. Aluminum is used as a material for aircraft manufacturing because it:",
+      options: [
+        { text_vi: "A. có nhiệt độ nóng chảy cao.", text_en: "A. has a high melting point.", val: 0 },
+        { text_vi: "B. nhẹ và bền.", text_en: "B. is lightweight and durable.", val: 1 },
+        { text_vi: "C. dẫn điện tốt.", text_en: "C. is a good conductor of electricity.", val: 2 },
+        { text_vi: "D. có tính dẻo.", text_en: "D. is malleable.", val: 3 },
+      ],
+      correct: 1,
+      explain_vi: "Duralumin (hợp kim của nhôm với đồng, mangan, magie) rất nhẹ và bền tương đương thép, dùng chế tạo máy bay.",
+      explain_en: "Duralumin (alloy of aluminum with copper, manganese, magnesium) is very lightweight and durable (similar to steel), used in aviation."
+    }
   ];
 
+  const assertionQuestions = [
+    {
+      id: "a",
+      text_vi: "(a) Vàng (gold) là kim loại dẻo nhất nên được sử dụng làm đồ trang sức.",
+      text_en: "(a) Gold is the most malleable metal, so it is used to make jewelry.",
+      correct: "Đúng",
+      explain_vi: "Đúng. Vàng rất dẻo và quý hiếm, sáng bóng đẹp mắt.",
+      explain_en: "True. Gold is highly malleable, rare, and beautifully lustrous."
+    },
+    {
+      id: "b",
+      text_vi: "(b) Đồng (copper) dẫn điện kém bạc (silver) nhưng vẫn được sử dụng làm dây dẫn điện trong gia đình do giá thành rẻ hơn.",
+      text_en: "(b) Copper is less conductive than silver but is still used for household wiring because it is cheaper.",
+      correct: "Đúng",
+      explain_vi: "Đúng. Mặc dù bạc dẫn điện tốt hơn đồng, bạc quá đắt đỏ để làm dây dẫn đại trà.",
+      explain_en: "True. Although silver is more conductive than copper, silver is too expensive for widespread wiring."
+    },
+    {
+      id: "c",
+      text_vi: "(c) Giấy bạc được sử dụng để bọc thực phẩm, đồ nướng có thành phần chính là bạc.",
+      text_en: "(c) Aluminium foil used to wrap food and grilled food has silver as its main component.",
+      correct: "Sai",
+      explain_vi: "Sai. Thành phần chính là Nhôm (Aluminium), không phải Bạc (Silver). Gọi là 'giấy bạc' vì có màu trắng bạc.",
+      explain_en: "False. The main component is Aluminium, not Silver. It's called 'foil' or 'giấy bạc' in Vietnamese due to its silvery color."
+    },
+    {
+      id: "d",
+      text_vi: "(d) Kim loại thủy ngân (mercury) điều kiện thường ở trạng thái lỏng, được sử dụng làm nhiệt kế để đo nhiệt độ.",
+      text_en: "(d) Mercury is a liquid metal under normal conditions, used in thermometers to measure temperature.",
+      correct: "Đúng",
+      explain_vi: "Đúng. Thủy ngân giãn nở nhiệt đều đặn và ở thể lỏng ở nhiệt độ thường.",
+      explain_en: "True. Mercury expands uniformly with heat and is liquid at room temperature."
+    },
+    {
+      id: "e",
+      text_vi: "(e) Sắt (iron) dẻo, có độ cứng cao nên được sử dụng làm vật liệu xây dựng.",
+      text_en: "(e) Iron is malleable and highly hard, so it is used as a construction material.",
+      correct: "Sai",
+      explain_vi: "Sai. Sắt nguyên chất thực chất khá mềm và dẻo. Trong xây dựng, người ta sử dụng hợp kim của sắt là Thép hoặc Gang mới có độ cứng cao phù hợp.",
+      explain_en: "False. Pure iron is actually relatively soft and malleable. In construction, alloys of iron (Steel or Cast Iron) are used for high hardness."
+    }
+  ];
+
+  const handleQuizSubmit = () => {
+    let score = 0;
+    scienceQuestions.forEach(q => {
+      if (quizAnswers[q.id] === q.correct) {
+        score++;
+      }
+    });
+    assertionQuestions.forEach(item => {
+      if (assertionsAnswers[item.id] === item.correct) {
+        score++;
+      }
+    });
+    setQuizScore(score);
+    setQuizSubmitted(true);
+  };
+
+  const handleVocabSubmit = () => {
+    let score = 0;
+    if (matchingPairs["metal"] === "kim loại") score++;
+    if (matchingPairs["malleable"] === "có tính dẻo") score++;
+    if (matchingPairs["malleability"] === "tính dẻo") score++;
+    if (matchingPairs["conduct electricity"] === "dẫn điện") score++;
+    if (matchingPairs["conduct heat"] === "dẫn nhiệt") score++;
+    if (matchingPairs["metallic lustre"] === "ánh kim") score++;
+    if (matchingPairs["shiny"] === "sáng bóng") score++;
+    if (matchingPairs["bend"] === "uốn cong") score++;
+    if (matchingPairs["hammer"] === "búa") score++;
+    if (matchingPairs["wire"] === "dây điện") score++;
+    if (matchingPairs["spoon"] === "thìa") score++;
+    if (matchingPairs["jewellery"] === "trang sức") score++;
+    setVocabScore(score);
+    setVocabSubmitted(true);
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-16 antialiased selection:bg-indigo-500/10 selection:text-indigo-950">
+    <div id="main-container" className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-16 antialiased selection:bg-indigo-600/15 selection:text-indigo-950">
       
-      {/* HEADER NAVBAR - FROSTED PREMIUM */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200/60 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-xl font-bold border border-indigo-200/50 text-sm">
-              <GraduationCap className="w-4 h-4" />
-              <span>KHTN 9</span>
-            </span>
+      {/* HEADER SECTION - Beautiful, Professional, Wide layout */}
+      <header id="app-header" className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-indigo-600 text-white rounded-2xl shadow-md hidden sm:block">
+              <GraduationCap className="w-8 h-8" />
+            </div>
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-slate-900 flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span id="badge-khtn" className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-100 text-indigo-800 rounded-lg font-bold border border-indigo-200 text-xs sm:text-sm">
+                  <span>KHTN 9 • CLIL Lesson</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-850 rounded-lg font-bold border border-emerald-200 text-xs sm:text-sm">
+                  <span>Trực quan hóa sinh động</span>
+                </span>
+              </div>
+              <h1 id="title-app" className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
                 Bài 18: Tính chất chung của kim loại
               </h1>
-              <p className="text-xs text-slate-500 font-medium">Lesson 18: General Physical Properties of Metals</p>
+              <p id="subtitle-app" className="text-sm sm:text-base text-slate-500 font-medium">Lesson 18: General Physical & Chemical Properties of Metals</p>
             </div>
           </div>
 
-          {/* Bilingual Toggle Button mimicking Streamlit Toggle - Frosted Style */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-            <span className="text-[11px] font-bold text-slate-500 px-2 flex items-center gap-1 uppercase tracking-wider">
-              <Globe className="w-3.5 h-3.5 text-indigo-600" /> Ngôn ngữ:
-            </span>
+          {/* Bilingual Toggle Button - Styled beautifully */}
+          <div id="lang-toggle-box" className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner w-full md:w-auto justify-center">
             <button
+              id="btn-bilingual"
               onClick={() => setShowEnglish(true)}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ${
+              className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ${
                 showEnglish 
-                  ? "bg-white text-slate-900 shadow-xs border border-slate-200" 
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-white text-indigo-750 shadow-md border border-slate-200/80 scale-102" 
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              🇻🇳🇬🇧 Song ngữ
+              🇻🇳🇬🇧 Song ngữ / Bilingual
             </button>
             <button
+              id="btn-vi-only"
               onClick={() => setShowEnglish(false)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ${
+              className={`flex-1 md:flex-none px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300 ${
                 !showEnglish 
-                  ? "bg-white text-slate-900 shadow-xs border border-slate-200" 
-                  : "text-slate-500 hover:text-slate-800"
+                  ? "bg-white text-indigo-755 shadow-md border border-slate-200/80 scale-102" 
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              🇻🇳 Chỉ Việt
+              🇻🇳 Tiếng Việt
             </button>
           </div>
         </div>
@@ -401,645 +421,1417 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         
-        {/* SECTION 1: HEADER & OBJECTIVES - HIGH DESIGN */}
-        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xs relative overflow-hidden">
-          {/* Subtle design accents */}
-          <div className="absolute top-0 left-0 right-0 h-[4px] bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500"></div>
-          <div className="absolute -right-16 -top-16 w-36 h-36 bg-indigo-50 rounded-full blur-2xl opacity-60"></div>
-
-          <div className="flex flex-col lg:flex-row justify-between items-stretch gap-6 relative z-10">
-            <div className="space-y-4 flex-1 flex flex-col justify-center">
-              <span className="text-xs font-extrabold text-indigo-600 tracking-wider uppercase bg-indigo-50 border border-indigo-100 px-3.5 py-1.5 rounded-full inline-block w-fit">
-                Chương III: Kim Loại • Chapter III: Metals
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                BÀI 18: TÍNH CHẤT VẬT LÍ CHUNG CỦA KIM LOẠI
-              </h2>
-              {showEnglish && (
-                <h3 className="text-lg sm:text-xl font-bold text-slate-400 leading-normal font-sans -mt-2">
-                  LESSON 18: GENERAL PHYSICAL PROPERTIES OF METALS
-                </h3>
-              )}
-            </div>
-
-            {/* Objectives Container - compact and clear for projection */}
-            <div className="bg-slate-50 border border-slate-200/60 rounded-2xl p-5 max-w-xl w-full flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-indigo-900 font-extrabold text-xs uppercase tracking-wider mb-3">
-                  <BookOpen className="w-4 h-4 text-indigo-600" />
-                  <span>🎯 Mục tiêu bài học / Learning Objectives</span>
-                </div>
-                
-                <div className="space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-slate-900 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                      Tiếng Việt:
-                    </p>
-                    <p className="text-slate-600 pl-4 border-l-2 border-slate-200">
-                      Nêu được các tính chất vật lí chung của kim loại (tính dẻo, dẫn điện, dẫn nhiệt, ánh kim) và ứng dụng của chúng trong đời sống.
-                    </p>
-                  </div>
-
+        {/* PROGRESS STEP NAVIGATION - Huge, professional tabs */}
+        <section id="progress-stepper" className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-slate-500 uppercase tracking-widest mb-4 px-2">
+            <Compass className="w-5 h-5 text-indigo-600" />
+            <span>Tiến trình bài học / Lesson Procedure Steps</span>
+          </div>
+          
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+            {[
+              { num: 1, label_vi: "1. Khởi động", label_en: "1. Warm-up Hook" },
+              { num: 2, label_vi: "2. Kiến thức mới", label_en: "2. New Knowledge" },
+              { num: 3, label_vi: "3. Luyện tập chung", label_en: "3. Guided Labs" },
+              { num: 4, label_vi: "4. Thực hành độc lập", label_en: "4. Indep. Practice" },
+              { num: 5, label_vi: "5. Báo cáo nhóm", label_en: "5. Group Output" },
+              { num: 6, label_vi: "6. Đánh giá cuối bài", label_en: "6. Assessment Match" }
+            ].map((step) => {
+              const isActive = currentStep === step.num;
+              return (
+                <button
+                  key={step.num}
+                  id={`btn-step-${step.num}`}
+                  onClick={() => handleStepClick(step.num)}
+                  className={`flex flex-col text-left p-4 rounded-2xl transition-all duration-300 border-2 relative overflow-hidden group shadow-xs ${
+                    isActive 
+                      ? "bg-indigo-650 border-indigo-600 text-white shadow-indigo-200 shadow-md translate-y-[-2px]" 
+                      : "bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100/80 hover:border-slate-300"
+                  }`}
+                >
+                  <span className={`text-[11px] font-extrabold tracking-widest uppercase mb-1.5 ${isActive ? "text-indigo-200" : "text-slate-400"}`}>
+                    Bước {step.num} / Step 0{step.num}
+                  </span>
+                  <span className="font-bold text-sm sm:text-base leading-tight truncate">{step.label_vi}</span>
                   {showEnglish && (
-                    <div className="space-y-1 border-t border-slate-200/50 pt-3">
-                      <p className="font-semibold text-slate-900 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                        English:
-                      </p>
-                      <p className="text-slate-500 pl-4 border-l-2 border-slate-200 italic">
-                        State the general physical properties of metals (malleability, conductivity, luster) and describe their real-world applications.
-                      </p>
-                    </div>
+                    <span className={`text-xs font-medium mt-0.5 truncate ${isActive ? "text-indigo-100/90" : "text-slate-400"}`}>
+                      {step.label_en}
+                    </span>
                   )}
-                </div>
-              </div>
-            </div>
+                  {isActive && (
+                    <div className="absolute right-2 top-2 w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* CONTENT GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* STEP CONTENT SWITCHBOARD */}
+        <div id="step-content-box" className="min-h-[500px]">
           
-          {/* LEFT AREA: INTERACTIVE DISCOVERY & WARM-UP */}
-          <div className="lg:col-span-7 space-y-8">
-            
-            {/* SECTION 2: WARM-UP (KHỞI ĐỘNG) - METALLIC PREMIUM GRADIENT */}
-            <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-slate-950/20 relative overflow-hidden border border-slate-800">
-              {/* Luminous accents */}
-              <div className="absolute top-0 right-0 w-44 h-44 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-              <div className="absolute bottom-0 left-1/3 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl"></div>
+          {/* STEP 1: WARM-UP / HOOK */}
+          {currentStep === 1 && (
+            <div id="step-1-content" className="max-w-4xl mx-auto space-y-8 animate-fade-in">
               
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-indigo-400 mb-4 relative z-10">
-                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-                <span>Hoạt động 1: Khởi động / Brainstorming Warm-up</span>
+              <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest">
+                  <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" />
+                  <span>Hoạt động khởi động tương tác / Warm-up Activity</span>
+                </div>
+
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                  Quan sát mẫu vật thật và trả lời câu hỏi khởi động
+                </h2>
+                {showEnglish && (
+                  <p className="text-base text-slate-500 font-medium italic -mt-2">
+                    Observe the real physical objects and brainstorm adjectives describing metals.
+                  </p>
+                )}
+
+                {/* Physical items grid - Large and beautiful cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
+                  <div className="bg-amber-50/50 border-2 border-amber-200/60 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
+                    <div className="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shadow-xs">🔌</div>
+                    <span className="text-base font-black text-amber-900">Dây đồng (Copper wire)</span>
+                    <span className="text-xs text-slate-400">Dùng làm lõi dẫn điện chính</span>
+                  </div>
+                  <div className="bg-slate-100/50 border-2 border-slate-200 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
+                    <div className="w-16 h-16 rounded-2xl bg-slate-200 flex items-center justify-center text-3xl shadow-xs">🍳</div>
+                    <span className="text-base font-black text-slate-900 font-sans">Nồi nhôm (Aluminum pot)</span>
+                    <span className="text-xs text-slate-400 font-sans">Dùng đun nấu thức ăn gia đình</span>
+                  </div>
+                  <div className="bg-yellow-50/50 border-2 border-yellow-200/60 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
+                    <div className="w-16 h-16 rounded-2xl bg-yellow-100 flex items-center justify-center text-3xl shadow-xs">💍</div>
+                    <span className="text-base font-black text-yellow-905">Nhẫn vàng (Gold ring)</span>
+                    <span className="text-xs text-slate-400">Trang sức quý giá lấp lánh</span>
+                  </div>
+                </div>
+
+                {/* Large high-contrast question blocks */}
+                <div className="bg-slate-100/80 p-6 rounded-2xl space-y-6 border-l-8 border-indigo-600 shadow-xs">
+                  <div className="space-y-2">
+                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">Câu hỏi 1 / Question 1:</p>
+                    <p className="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
+                      "Tại sao chúng ta sử dụng đồng làm dây dẫn điện mà không sử dụng sắt?"
+                    </p>
+                    {showEnglish && (
+                      <p className="text-sm sm:text-base text-slate-500 italic">
+                        "Why do we use copper for electrical wiring instead of iron?"
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-2 border-t border-slate-250 pt-5">
+                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">Câu hỏi 2 / Question 2:</p>
+                    <p className="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
+                      "Tại sao các món đồ trang sức chế tác bằng vàng, bạc lại sáng lấp lánh?"
+                    </p>
+                    {showEnglish && (
+                      <p className="text-sm sm:text-base text-slate-500 italic">
+                        "Why are jewelry pieces made of gold and silver so brilliantly shiny and reflective?"
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
+
+            </div>
+          )}
+
+          {/* STEP 2: INTRODUCTION OF NEW CONTENT */}
+          {currentStep === 2 && (
+            <div id="step-2-content" className="space-y-8 animate-fade-in">
               
-              <h4 className="text-xl sm:text-2xl font-extrabold leading-snug tracking-tight text-white relative z-10">
-                "Thép dùng làm khung công trình; đồng làm ruột dây dẫn điện; vàng chế tác trang sức cao cấp... Các ứng dụng thực tế phong phú đó dựa trên những tính chất vật lý đặc thù nào của kim loại?"
-              </h4>
-              {showEnglish && (
-                <p className="text-sm sm:text-base text-slate-400 mt-3 font-normal italic border-t border-slate-800/80 pt-3 relative z-10">
-                  "Steel is used for heavy construction frames; copper for electrical wiring core; gold for premium jewelry... On which specific physical properties of metals are these diverse applications based?"
-                </p>
-              )}
+              {/* Core Presentation Section */}
+              <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest">
+                    <BookOpen className="w-5 h-5 text-indigo-500" />
+                    <span>Bài học mới / New Concepts Presentation</span>
+                  </div>
+                  <span className="text-xs bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg text-slate-600 font-extrabold self-start">Bản đồ tư duy tương tác</span>
+                </div>
 
-              {/* Interaction box merged inside the warm-up for streamlined premium feel */}
-              <div className="mt-6 pt-6 border-t border-slate-800 relative z-10">
-                <form onSubmit={handleAddInput} className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    type="text"
-                    value={studentInput}
-                    onChange={(e) => setStudentInput(e.target.value)}
-                    placeholder={showEnglish ? "Nhập ý kiến học sinh phát biểu... / Type student ideas here..." : "Nhập ý kiến học sinh phát biểu tại đây..."}
-                    className="flex-1 bg-white/5 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:bg-white/10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all font-medium"
-                  />
-                  <button 
-                    type="submit" 
-                    className="bg-indigo-600 hover:bg-indigo-500 active:scale-98 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/20 shrink-0"
-                  >
-                    Ghi nhận ý kiến / Record Idea
-                  </button>
-                </form>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                  Hệ thống Tính chất Vật lí và Hóa học của Kim loại
+                </h2>
+                {showEnglish && (
+                  <p className="text-base text-slate-500 font-medium italic -mt-2">
+                    Click each property card to reveal detailed key bilingual vocabulary, explanations, and chemical processes.
+                  </p>
+                )}
 
-                {/* Recorded feedback cards */}
-                {recordedInputs.length > 0 && (
-                  <div className="mt-5 space-y-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        Ý kiến đã ghi nhận ({recordedInputs.length}):
-                      </span>
-                      <button 
-                        onClick={clearRecordedInputs} 
-                        className="text-[11px] font-bold text-rose-400 hover:text-rose-300 transition-colors underline"
-                      >
-                        Xóa tất cả / Clear All
-                      </button>
+                {/* GRAPHIC ORGANIZER GRID - Spacious, Professional */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4">
+                  
+                  {/* Left block: 4 Physical Properties */}
+                  <div className="space-y-5">
+                    <h3 className="text-sm font-black text-indigo-700 uppercase tracking-wider flex items-center gap-2 pb-2 border-b-2 border-indigo-100">
+                      <span className="w-3 h-3 rounded-full bg-indigo-600"></span>
+                      I. TÍNH CHẤT VẬT LÍ CHUNG (Physical Properties)
+                    </h3>
+
+                    <div className="grid grid-cols-1 gap-4">
+                      {[
+                        {
+                          id: "malleability",
+                          title_vi: "1. Tính dẻo",
+                          title_en: "Malleability",
+                          desc_vi: "Kim loại có thể dát mỏng, kéo sợi nhờ sự trượt của các lớp tinh thể kim loại dưới ngoại lực tác động mà không bị vỡ vụn.",
+                          desc_en: "Allows metals to be rolled into sheets or drawn into wires because lattice layers can slide without fracturing.",
+                          vocab_vi: "Khả năng dát mỏng, uốn cong",
+                          vocab_en: "Capable of being hammered thin"
+                        },
+                        {
+                          id: "electrical",
+                          title_vi: "2. Tính dẫn điện",
+                          title_en: "Electrical Conductivity",
+                          desc_vi: "Nhờ electron tự do dịch chuyển có hướng dưới tác dụng của hiệu điện thế. Thứ tự dẫn điện tốt: Ag > Cu > Au > Al > Fe.",
+                          desc_en: "Facilitated by free-moving electrons directed under voltage. Order of conductivity: Ag > Cu > Au > Al > Fe.",
+                          vocab_vi: "Dòng điện, electron tự do",
+                          vocab_en: "Electric current, free electrons"
+                        },
+                        {
+                          id: "thermal",
+                          title_vi: "3. Tính dẫn nhiệt",
+                          title_en: "Thermal Conductivity",
+                          desc_vi: "Electron tự do truyền nhiệt năng từ vùng nóng sang vùng lạnh nhanh chóng. Thường kim loại dẫn điện tốt cũng dẫn nhiệt tốt.",
+                          desc_en: "Free electrons transfer kinetic energy quickly from hotter to cooler zones. High electric conductors often excel thermally.",
+                          vocab_vi: "Nhiệt năng, truyền nhiệt",
+                          vocab_en: "Thermal energy, heat transfer"
+                        },
+                        {
+                          id: "luster",
+                          title_vi: "4. Ánh kim",
+                          title_en: "Metallic Luster",
+                          desc_vi: "Các electron tự do hấp thụ và phản xạ hầu hết bước sóng ánh sáng nhìn thấy được tạo bề ngoài lấp lánh phản xạ tốt.",
+                          desc_en: "Free electrons absorb and reflect back visible light wavelengths, giving a brilliant, reflective, shiny surface.",
+                          vocab_vi: "Sự phản xạ ánh sáng, lấp lánh",
+                          vocab_en: "Reflective shiny look"
+                        }
+                      ].map(item => {
+                        const isRevealed = revealedConcepts.includes(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={`p-5 rounded-2xl border-2 transition-all duration-300 shadow-xs ${
+                              isRevealed 
+                                ? "bg-indigo-50/40 border-indigo-300 ring-2 ring-indigo-100" 
+                                : "bg-slate-50 border-slate-200/80 hover:bg-slate-100/50 hover:border-slate-300"
+                            }`}
+                          >
+                            <div className="flex justify-between items-center gap-4">
+                              <div>
+                                <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
+                                {showEnglish && <p className="text-xs sm:text-sm text-indigo-700 font-semibold">{item.title_en}</p>}
+                              </div>
+                              <button
+                                onClick={() => toggleRevealConcept(item.id)}
+                                className="text-xs sm:text-sm font-bold text-indigo-700 hover:text-white bg-white hover:bg-indigo-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs"
+                              >
+                                {isRevealed ? "Thu gọn / Hide" : "Xem chi tiết / Reveal"}
+                              </button>
+                            </div>
+
+                            {isRevealed && (
+                              <div className="mt-4 pt-4 border-t border-indigo-100 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                                <p><strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}</p>
+                                {showEnglish && <p className="text-slate-500 italic pl-3 border-l-2 border-indigo-300 text-sm">{item.desc_en}</p>}
+                                <div className="bg-white p-3 rounded-xl border border-indigo-100 flex flex-col gap-1 text-xs sm:text-sm">
+                                  <p><span className="text-indigo-700 font-extrabold">Từ vựng tiếng Việt:</span> {item.vocab_vi}</p>
+                                  {showEnglish && <p><span className="text-sky-700 font-extrabold">Target English:</span> {item.vocab_en}</p>}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                    <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
-                      {recordedInputs.map((input, idx) => (
-                        <span 
-                          key={idx} 
-                          className="bg-white/10 border border-slate-800 px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-100 shadow-xs"
+                  </div>
+
+                  {/* Right block: 4 Chemical Properties */}
+                  <div className="space-y-5">
+                    <h3 className="text-sm font-black text-rose-700 uppercase tracking-wider flex items-center gap-2 pb-2 border-b-2 border-rose-100">
+                      <span className="w-3 h-3 rounded-full bg-rose-600"></span>
+                      II. TÍNH CHẤT HÓA HỌC CHỦ YẾU (Chemical Properties)
+                    </h3>
+
+                    <div className="grid grid-cols-1 gap-4">
+                      {[
+                        {
+                          id: "chem_oxygen",
+                          title_vi: "1. Tác dụng với Oxy",
+                          title_en: "Reaction with Oxygen",
+                          desc_vi: "Nhiều kim loại phản ứng trực tiếp với khí oxy ở nhiệt độ cao để tạo thành oxit bazơ tương ứng (vd: 3Fe + 2O₂ → Fe₃O₄).",
+                          desc_en: "Many metals burn in oxygen under heat to form basic metal oxides (e.g., 3Fe + 2O₂ → Fe₃O₄).",
+                          vocab_vi: "Oxit bazơ, cháy trong oxy",
+                          vocab_en: "Basic metal oxide, oxidation"
+                        },
+                        {
+                          id: "chem_acid",
+                          title_vi: "2. Tác dụng với Axit",
+                          title_en: "Reaction with Acids",
+                          desc_vi: "Kim loại hoạt động đứng trước hidro (Fe, Zn, Al...) tác dụng mạnh với axit loãng HCl, H₂SO₄ loãng tạo muối và giải phóng khí hidro sủi bọt.",
+                          desc_en: "Active metals standing before Hydrogen (Fe, Zn, Al) react with dilute acids to release H₂ gas and form salt.",
+                          vocab_vi: "Giải phóng khí hidro, muối tan",
+                          vocab_en: "Hydrogen gas release, salt"
+                        },
+                        {
+                          id: "chem_salt",
+                          title_vi: "3. Tác dụng với dung dịch Muối",
+                          title_en: "Reaction with Salt Solutions",
+                          desc_vi: "Kim loại hoạt động hóa học mạnh hơn đẩy kim loại yếu hơn ra khỏi muối của nó (vd: Fe + CuSO₄ → FeSO₄ + Cu bám ngoài sắt).",
+                          desc_en: "A more reactive metal displaces a less reactive metal from its salt solution (e.g., Fe + CuSO₄ → FeSO₄ + Cu).",
+                          vocab_vi: "Phản ứng thế kim loại, kết tủa đỏ",
+                          vocab_en: "Displacement reaction, deposit"
+                        },
+                        {
+                          id: "chem_nonmetal",
+                          title_vi: "4. Tác dụng với Phi Kim khác",
+                          title_en: "Reaction with other Non-metals",
+                          desc_vi: "Tác dụng trực tiếp với phi kim mạnh như Clo (Cl₂), Lưu huỳnh (S) tạo thành các muối muối halogen hoặc muối sunfua tương ứng.",
+                          desc_en: "Direct reaction with highly reactive non-metals (Cl₂, S) to form corresponding halides or sulfide salts.",
+                          vocab_vi: "Muối halogen, lưu huỳnh",
+                          vocab_en: "Metal halides, sulfides"
+                        }
+                      ].map(item => {
+                        const isRevealed = revealedConcepts.includes(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={`p-5 rounded-2xl border-2 transition-all duration-300 shadow-xs ${
+                              isRevealed 
+                                ? "bg-rose-50/40 border-rose-300 ring-2 ring-rose-100" 
+                                : "bg-slate-50 border-slate-200/80 hover:bg-slate-100/50 hover:border-slate-300"
+                            }`}
+                          >
+                            <div className="flex justify-between items-center gap-4">
+                              <div>
+                                <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
+                                {showEnglish && <p className="text-xs sm:text-sm text-rose-700 font-semibold">{item.title_en}</p>}
+                              </div>
+                              <button
+                                onClick={() => toggleRevealConcept(item.id)}
+                                className="text-xs sm:text-sm font-bold text-rose-700 hover:text-white bg-white hover:bg-rose-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs"
+                              >
+                                {isRevealed ? "Thu gọn / Hide" : "Xem chi tiết / Reveal"}
+                              </button>
+                            </div>
+
+                            {isRevealed && (
+                              <div className="mt-4 pt-4 border-t border-rose-100 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                                <p><strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}</p>
+                                {showEnglish && <p className="text-slate-500 italic pl-3 border-l-2 border-rose-300 text-sm">{item.desc_en}</p>}
+                                <div className="bg-white p-3 rounded-xl border border-rose-100 flex flex-col gap-1 text-xs sm:text-sm">
+                                  <p><span className="text-rose-700 font-extrabold">Từ vựng tiếng Việt:</span> {item.vocab_vi}</p>
+                                  {showEnglish && <p><span className="text-orange-700 font-extrabold">Target English:</span> {item.vocab_en}</p>}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* III. TỪ VỰNG TRỌNG TÂM (Key Vocabulary) */}
+              <div id="vocab-card" className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 border-b border-slate-100 pb-5">
+                  <div className="space-y-1">
+                    <h3 className="text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest flex items-center gap-1.5">
+                      <BookOpen className="w-5 h-5" />
+                      <span>III. TỪ VỰNG TRỌNG TÂM (Key Vocabulary)</span>
+                    </h3>
+                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                      Bảng Tra Cứu và Luyện Tập Từ Vựng Song Ngữ
+                    </h2>
+                  </div>
+                  
+                  {/* Tab switches */}
+                  <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs sm:text-sm font-bold self-start shadow-inner">
+                    <button
+                      onClick={() => setActiveVocabTab("table")}
+                      className={`px-4 sm:px-5 py-2.5 rounded-xl transition-all duration-300 ${
+                        activeVocabTab === "table"
+                          ? "bg-white text-indigo-705 shadow-md scale-102"
+                          : "text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      Bảng tra cứu / Word List
+                    </button>
+                    <button
+                      onClick={() => {
+                        setActiveVocabTab("flashcards");
+                        setFlashcardFlipped(false);
+                      }}
+                      className={`px-4 sm:px-5 py-2.5 rounded-xl transition-all duration-300 ${
+                        activeVocabTab === "flashcards"
+                          ? "bg-white text-indigo-705 shadow-md scale-102"
+                          : "text-slate-500 hover:text-slate-800"
+                      }`}
+                    >
+                      Thẻ ghi nhớ / Flashcards 🎴
+                    </button>
+                  </div>
+                </div>
+
+                {/* Vocabulary Table View */}
+                {activeVocabTab === "table" && (
+                  <div className="space-y-5">
+                    {/* Search bar */}
+                    <div className="relative">
+                      <input
+                        type="text"
+                        placeholder="Tìm kiếm từ vựng (ví dụ: metal, dẻo, conductivity...)..."
+                        value={vocabSearch}
+                        onChange={(e) => setVocabSearch(e.target.value)}
+                        className="w-full border-2 border-slate-200 rounded-2xl px-5 py-3.5 text-sm sm:text-base focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50/50 transition-all duration-300"
+                      />
+                      {vocabSearch && (
+                        <button
+                          onClick={() => setVocabSearch("")}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-extrabold bg-slate-150/80 px-2.5 py-1 rounded-lg"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          {input}
-                        </span>
-                      ))}
+                          Xóa
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border-2 border-slate-200 shadow-xs">
+                      <table className="w-full text-left border-collapse text-sm sm:text-base">
+                        <thead>
+                          <tr className="bg-slate-50 text-slate-700 font-black border-b-2 border-slate-200 uppercase tracking-wider text-xs">
+                            <th className="p-4">English</th>
+                            <th className="p-4">Phonetic</th>
+                            <th className="p-4">Type</th>
+                            <th className="p-4">Vietnamese</th>
+                            <th className="p-4 hidden md:table-cell">Example Sentence</th>
+                            <th className="p-4 text-center">Listen</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {keyVocabList
+                            .filter(
+                              item =>
+                                item.en.toLowerCase().includes(vocabSearch.toLowerCase()) ||
+                                item.vi.toLowerCase().includes(vocabSearch.toLowerCase())
+                            )
+                            .map((item, idx) => (
+                              <tr key={idx} className="hover:bg-indigo-50/20 transition-colors">
+                                <td className="p-4 font-extrabold text-slate-900 text-base sm:text-lg">{item.en}</td>
+                                <td className="p-4 font-mono text-xs sm:text-sm text-slate-500">{item.phonetic}</td>
+                                <td className="p-4">
+                                  <span className="inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-bold text-xs">
+                                    {item.type}
+                                  </span>
+                                </td>
+                                <td className="p-4 font-extrabold text-indigo-705 text-base sm:text-lg">{item.vi}</td>
+                                <td className="p-4 text-slate-600 hidden md:table-cell max-w-sm">
+                                  <div className="space-y-1">
+                                    <p className="font-semibold text-slate-800 text-sm sm:text-base">{item.example_en}</p>
+                                    <p className="italic text-xs sm:text-sm text-slate-400">{item.example_vi}</p>
+                                  </div>
+                                </td>
+                                <td className="p-4 text-center">
+                                  <button
+                                    onClick={() => {
+                                      const u = new SpeechSynthesisUtterance(item.en);
+                                      u.lang = "en-US";
+                                      window.speechSynthesis.speak(u);
+                                    }}
+                                    className="p-3 bg-slate-50 hover:bg-indigo-650 hover:text-white text-indigo-650 rounded-xl border-2 border-slate-200 transition-all inline-flex items-center justify-center shadow-xs"
+                                    title="Listen pronunciation"
+                                  >
+                                    <Volume2 className="w-5 h-5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* Vocabulary Flashcard View */}
+                {activeVocabTab === "flashcards" && (
+                  <div className="flex flex-col items-center justify-center py-6 space-y-6">
+                    <p className="text-sm sm:text-base text-slate-500 text-center font-medium">
+                      Nhấp vào thẻ màu xanh đậm bên dưới để lật ngược mặt và học nghĩa tiếng Việt kèm câu ví dụ:
+                    </p>
+
+                    {/* Flipping Flashcard Wrapper - Larger and wider */}
+                    <div 
+                      onClick={() => setFlashcardFlipped(!flashcardFlipped)}
+                      className="w-full max-w-md h-64 cursor-pointer [perspective:1000px] group"
+                    >
+                      <div className={`relative w-full h-full text-center transition-all duration-500 [transform-style:preserve-3d] ${
+                        flashcardFlipped ? "[transform:rotateY(180deg)]" : ""
+                      }`}>
+                        
+                        {/* Front Side */}
+                        <div className="absolute inset-0 w-full h-full bg-slate-900 border-2 border-slate-800 text-white rounded-2xl p-8 flex flex-col justify-between [backface-visibility:hidden] shadow-md">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-black tracking-wider text-indigo-400 uppercase">Flashcard {flashcardIndex + 1} / 12</span>
+                            <span className="text-xs bg-indigo-550/35 border border-indigo-500/50 px-3 py-1 rounded-lg text-indigo-200 font-extrabold">
+                              {keyVocabList[flashcardIndex].type}
+                            </span>
+                          </div>
+                          
+                          <div className="space-y-3">
+                            <h4 className="text-3xl sm:text-4xl font-black tracking-tight text-white">{keyVocabList[flashcardIndex].en}</h4>
+                            <p className="font-mono text-sm sm:text-base text-slate-400">{keyVocabList[flashcardIndex].phonetic}</p>
+                          </div>
+
+                          <div className="flex justify-between items-center text-xs text-slate-400 border-t border-slate-800 pt-4">
+                            <span>Bấm để xem nghĩa tiếng Việt 🔄</span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                const u = new SpeechSynthesisUtterance(keyVocabList[flashcardIndex].en);
+                                u.lang = "en-US";
+                                window.speechSynthesis.speak(u);
+                              }}
+                              className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-all inline-flex items-center gap-2 font-black border border-slate-700"
+                            >
+                              <Volume2 className="w-4 h-4" /> Phát âm
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Back Side */}
+                        <div className="absolute inset-0 w-full h-full bg-indigo-50 border-2 border-indigo-200 text-slate-850 rounded-2xl p-8 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-md">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-black tracking-wider text-indigo-700 uppercase">Ý nghĩa tiếng Việt</span>
+                            <span className="text-xs bg-indigo-100 border border-indigo-200 px-3 py-1 rounded-lg text-indigo-700 font-extrabold">
+                              {keyVocabList[flashcardIndex].type}
+                            </span>
+                          </div>
+
+                          <div className="space-y-4">
+                            <h4 className="text-2xl sm:text-3xl font-black text-indigo-900">{keyVocabList[flashcardIndex].vi}</h4>
+                            <div className="text-left bg-white border border-indigo-100 p-4 rounded-xl text-xs sm:text-sm space-y-1.5 shadow-xs">
+                              <p className="font-extrabold text-slate-800 leading-tight">{keyVocabList[flashcardIndex].example_en}</p>
+                              <p className="italic text-slate-400 leading-snug">{keyVocabList[flashcardIndex].example_vi}</p>
+                            </div>
+                          </div>
+
+                          <div className="text-center text-xs text-indigo-600 font-bold border-t border-indigo-100/60 pt-3">
+                            Bấm để quay về từ tiếng Anh 🔄
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                    {/* Pagination indicators - Larger and clear */}
+                    <div className="flex items-center gap-6 pt-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setFlashcardIndex(prev => (prev === 0 ? 11 : prev - 1));
+                          setFlashcardFlipped(false);
+                        }}
+                        className="p-3.5 bg-slate-100 hover:bg-indigo-650 hover:text-white text-slate-800 rounded-xl transition-all border-2 border-slate-200 font-extrabold text-sm flex items-center gap-2 shadow-xs"
+                      >
+                        ← Trình trước / Prev
+                      </button>
+                      <span className="text-base font-black text-slate-700">
+                        {flashcardIndex + 1} / 12
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setFlashcardIndex(prev => (prev === 11 ? 0 : prev + 1));
+                          setFlashcardFlipped(false);
+                        }}
+                        className="p-3.5 bg-slate-100 hover:bg-indigo-650 hover:text-white text-slate-800 rounded-xl transition-all border-2 border-slate-200 font-extrabold text-sm flex items-center gap-2 shadow-xs"
+                      >
+                        Tiếp theo / Next →
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
-            </section>
 
-            {/* SECTION 3: INTERACTIVE DISCOVERY (5 KEY EXPANDERS) - SUPER POLISHED */}
-            <section className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs">
-              <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 px-1 flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-indigo-500" />
-                <span>Hoạt động 2: Trải nghiệm & Tìm hiểu tính chất vật lí</span>
-              </h3>
+            </div>
+          )}
 
-              <div className="space-y-3">
-                {questions.map((q, idx) => {
-                  const isOpen = openQuestion === idx;
-                  return (
-                    <div 
-                      key={q.id} 
-                      className={`rounded-2xl transition-all duration-200 border ${
-                        isOpen 
-                          ? "border-indigo-300 bg-indigo-50/20 shadow-xs ring-1 ring-indigo-100" 
-                          : "border-slate-200 bg-slate-50/50 hover:bg-slate-50 shadow-none"
-                      }`}
-                    >
-                      {/* Expander Header */}
-                      <button
-                        onClick={() => toggleQuestion(idx)}
-                        className="w-full text-left p-4 sm:p-5 flex justify-between items-center gap-4 focus:outline-hidden"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`p-2 rounded-xl shrink-0 transition-colors ${
-                            isOpen ? "bg-indigo-100 text-indigo-700" : "bg-slate-200/60 text-slate-600"
-                          }`}>
-                            {q.icon}
-                          </span>
-                          <div className="space-y-0.5">
-                            <p className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">
-                              {q.title_vi}
-                            </p>
-                            {showEnglish && (
-                              <p className="text-xs text-slate-400 font-medium italic">
-                                {q.title_en}
-                              </p>
-                            )}
-                          </div>
+          {/* STEP 3: GUIDED PRACTICE */}
+          {currentStep === 3 && (
+            <div id="step-3-content" className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in">
+              
+              {/* Left Side: Virtual Experiment Builder */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest">
+                    <FlaskConical className="w-5 h-5 text-indigo-500 animate-bounce" />
+                    <span>Thí nghiệm hóa học ảo trực quan / Virtual Chemical Lab</span>
+                  </div>
+
+                  <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                    Phản ứng của Sắt (Fe) với dung dịch Axit HCl
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-500 font-medium">
+                    Giáo viên nhấp nút lần lượt để làm mẫu ảo hoặc học sinh tự bấm quan sát bọt khí Hydro thoát ra sinh động.
+                  </p>
+
+                  {/* Virtual Lab Vessel Representation - Larger and clearer */}
+                  <div className="bg-slate-100/60 border-2 border-slate-200 rounded-2xl p-10 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+                    
+                    {/* Glass test tube container - significantly larger */}
+                    <div className="w-24 h-48 border-4 border-slate-300 rounded-b-full relative flex flex-col justify-end p-1.5 overflow-hidden bg-white/70 shadow-md">
+                      
+                      {/* Iron filings (solid bottom) */}
+                      {reactionStep >= 1 && (
+                        <div className="h-10 bg-slate-600 rounded-b-full w-full relative z-10 flex items-center justify-center">
+                          <span className="text-xs text-white font-extrabold">Bột Sắt (Fe)</span>
                         </div>
-                        {isOpen ? (
-                          <ChevronUp className="w-5 h-5 text-indigo-600 shrink-0" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
-                        )}
-                      </button>
+                      )}
 
-                      {/* Expander Body */}
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-1 border-t border-slate-200/50 space-y-4">
-                          <div className="space-y-1.5 bg-white p-4 rounded-xl border border-slate-200/80 text-xs sm:text-sm shadow-xs">
-                            <p className="font-extrabold text-slate-900 leading-relaxed flex gap-2">
-                              <span>❓</span>
-                              <span>{q.q_vi}</span>
-                            </p>
-                            {showEnglish && (
-                              <p className="text-slate-500 italic pl-6 border-l-2 border-slate-200 font-sans font-light">
-                                {q.q_en}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Revealed properties */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded-lg font-bold text-[11px] uppercase tracking-wider flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                              Tính chất: {q.property_vi}
-                            </span>
-                            {showEnglish && (
-                              <span className="px-3 py-1 bg-indigo-50 text-indigo-800 border border-indigo-200/60 rounded-lg font-bold text-[11px] uppercase tracking-wider flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                                Property: {q.property_en}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Explanation */}
-                          <div className="text-xs sm:text-sm leading-relaxed space-y-2 text-slate-700 bg-slate-50/50 p-4 rounded-xl border border-slate-200/40">
-                            <p className="font-medium">
-                              <strong className="text-indigo-950 font-extrabold">💡 Cơ chế giải thích:</strong> {q.explanation_vi}
-                            </p>
-                            {showEnglish && (
-                              <p className="text-slate-500 italic pl-3 border-l-2 border-slate-300 font-light">
-                                <strong className="text-indigo-950 font-bold not-italic">💡 Molecular explanation:</strong> {q.explanation_en}
-                              </p>
-                            )}
-                          </div>
+                      {/* HCl solution (acid filled) */}
+                      {reactionStep >= 2 && (
+                        <div className="absolute inset-x-0 bottom-0 h-32 bg-sky-200/50 z-5 flex flex-col justify-end">
+                          
+                          {/* Gas bubbles rising representation */}
+                          {reactionStep >= 2 && (
+                            <div className="absolute inset-0 flex justify-around p-3 pointer-events-none">
+                              <span className="w-2.5 h-2.5 rounded-full bg-white/90 animate-bounce block mt-3"></span>
+                              <span className="w-3.5 h-3.5 rounded-full bg-white/95 animate-bounce block mt-8"></span>
+                              <span className="w-2.5 h-2.5 rounded-full bg-white/90 animate-bounce block mt-2"></span>
+                              <span className="w-4 h-4 rounded-full bg-white/95 animate-bounce block mt-12"></span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            </section>
 
-          </div>
+                    {/* Escaping Gas Arrow */}
+                    {reactionStep >= 2 && (
+                      <div className="absolute top-6 flex flex-col items-center">
+                        <span className="text-sm font-black text-sky-700 bg-sky-100 px-3 py-1 rounded-lg border border-sky-200 animate-pulse">Khí H₂ sủi bọt / H₂ Gas Released 🎈</span>
+                        <span className="text-lg animate-bounce text-sky-600 mt-1">↑</span>
+                      </div>
+                    )}
 
-          {/* RIGHT AREA: REAL-WORLD APPLICATIONS (PREMIUM MEDIA DISPLAY) */}
-          <div className="lg:col-span-5 space-y-8">
-            
-            {/* SECTION 4: APPLICATIONS */}
-            <section className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-xs">
-              <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2 px-1">
-                <Compass className="w-4 h-4 text-slate-500" />
-                <span>Hoạt động 3: Trực quan hóa ứng dụng thực tế</span>
-              </h3>
-
-              <div className="grid grid-cols-2 gap-4">
-                {/* Vàng / Gold */}
-                <div className="group relative rounded-2xl overflow-hidden aspect-square border border-slate-200/80 bg-slate-50 hover:border-slate-300 shadow-none transition-all duration-300">
-                  <img 
-                    src="https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&q=80&w=400&h=300" 
-                    alt="Vàng" 
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/80 backdrop-blur-md p-3 text-white border-t border-white/10">
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Chế tác trang sức</p>
-                    <p className="text-[11px] font-extrabold text-slate-100 truncate mt-0.5">Vàng (Au - Gold)</p>
+                    {/* Simulation Controls - Large easy buttons */}
+                    <div className="flex gap-3 mt-8 relative z-10 w-full max-w-sm">
+                      <button
+                        onClick={() => setReactionStep(1)}
+                        className={`flex-1 text-xs sm:text-sm font-extrabold py-3.5 px-4 rounded-xl border-2 transition-all duration-300 shadow-xs ${
+                          reactionStep === 1 
+                            ? "bg-indigo-650 text-white border-indigo-650 scale-102 shadow-md" 
+                            : "bg-white border-slate-200 text-slate-800 hover:bg-slate-50"
+                        }`}
+                      >
+                        1. Cho Sắt vào / Fe
+                      </button>
+                      <button
+                        onClick={() => setReactionStep(2)}
+                        disabled={reactionStep < 1}
+                        className={`flex-1 text-xs sm:text-sm font-extrabold py-3.5 px-4 rounded-xl border-2 transition-all duration-300 shadow-xs ${
+                          reactionStep === 2 
+                            ? "bg-indigo-650 text-white border-indigo-650 scale-102 shadow-md" 
+                            : "bg-white border-slate-200 text-slate-800 hover:bg-slate-50 disabled:opacity-40"
+                        }`}
+                      >
+                        2. Thêm HCl loãng
+                      </button>
+                      <button
+                        onClick={() => setReactionStep(0)}
+                        className="p-3.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl border-2 border-rose-250 transition-colors shadow-xs"
+                        title="Reset Lab"
+                      >
+                        <RotateCcw className="w-5 h-5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                {/* Đồng / Copper */}
-                <div className="group relative rounded-2xl overflow-hidden aspect-square border border-slate-200/80 bg-slate-50 hover:border-slate-300 shadow-none transition-all duration-300">
-                  <img 
-                    src="https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?auto=format&fit=crop&q=80&w=400&h=300" 
-                    alt="Đồng" 
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/80 backdrop-blur-md p-3 text-white border-t border-white/10">
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400">Lõi truyền tải điện</p>
-                    <p className="text-[11px] font-extrabold text-slate-100 truncate mt-0.5">Đồng (Cu - Copper)</p>
-                  </div>
-                </div>
-
-                {/* Nhôm / Aluminum */}
-                <div className="group relative rounded-2xl overflow-hidden aspect-square border border-slate-200/80 bg-slate-50 hover:border-slate-300 shadow-none transition-all duration-300">
-                  <img 
-                    src="https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&q=80&w=400&h=300" 
-                    alt="Nhôm" 
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/80 backdrop-blur-md p-3 text-white border-t border-white/10">
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Đồ dùng gia dụng</p>
-                    <p className="text-[11px] font-extrabold text-slate-100 truncate mt-0.5">Nhôm (Al - Aluminum)</p>
-                  </div>
-                </div>
-
-                {/* Thép / Steel */}
-                <div className="group relative rounded-2xl overflow-hidden aspect-square border border-slate-200/80 bg-slate-50 hover:border-slate-300 shadow-none transition-all duration-300">
-                  <img 
-                    src="https://images.unsplash.com/photo-1518235506717-e1ed3306a89b?auto=format&fit=crop&q=80&w=400&h=300" 
-                    alt="Thép" 
-                    referrerPolicy="no-referrer"
-                    className="absolute inset-0 object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-slate-950/80 backdrop-blur-md p-3 text-white border-t border-white/10">
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-teal-400">Kết cấu công trình</p>
-                    <p className="text-[11px] font-extrabold text-slate-100 truncate mt-0.5">Thép (Hợp kim sắt - Steel)</p>
+                  {/* Scientific talk-aloud in English box - Text size boosted */}
+                  <div className="bg-slate-900 text-white p-5 rounded-2xl border-2 border-slate-800 space-y-2">
+                    <p className="text-xs font-black uppercase tracking-widest text-indigo-400">Mẫu phát biểu tiếng Anh (CLIL Speak-out)</p>
+                    <p className="text-sm sm:text-base font-semibold italic text-slate-200">
+                      "Look! Bubbles of gas are forming rapidly. This means Hydrogen gas is released. Sắt tác dụng mạnh với dung dịch axit loãng tạo thành bọt khí và giải phóng năng lượng."
+                    </p>
                   </div>
                 </div>
               </div>
-            </section>
 
-          </div>
+              {/* Right Side: Equation & Phrase Builder */}
+              <div className="lg:col-span-6 space-y-6">
+                
+                {/* Equation Balancer Card */}
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+                  <h3 className="text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest flex items-center gap-1.5">
+                    <Layers className="w-5 h-5 text-indigo-550" />
+                    <span>Luyện tập 1: Cân bằng phương trình hóa học</span>
+                  </h3>
+
+                  <p className="text-sm sm:text-base text-slate-600">Điền hệ số chính xác vào ô vuông bên dưới để hoàn thiện phương trình:</p>
+
+                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl flex items-center justify-center gap-3 font-mono text-base sm:text-xl font-bold text-slate-900 shadow-inner">
+                    <span>1 Fe</span>
+                    <span>+</span>
+                    <input
+                      type="text"
+                      placeholder="?"
+                      value={guidedEquation.coeff}
+                      onChange={(e) => setGuidedEquation({ coeff: e.target.value, isCorrect: null })}
+                      className="w-12 text-center border-2 border-slate-300 rounded-xl py-1.5 text-base sm:text-lg bg-white text-indigo-755 font-black focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all"
+                    />
+                    <span>HCl</span>
+                    <span>→</span>
+                    <span>1 FeCl₂</span>
+                    <span>+</span>
+                    <span>1 H₂ ↑</span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <button
+                      onClick={checkGuidedEquation}
+                      className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm px-6 py-3 rounded-xl transition-all shadow-md self-start"
+                    >
+                      Kiểm tra kết quả / Verify
+                    </button>
+                    
+                    {guidedEquation.isCorrect === true && (
+                      <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
+                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Chính xác! (Fe + 2HCl → FeCl₂ + H₂)
+                      </span>
+                    )}
+                    {guidedEquation.isCorrect === false && (
+                      <span className="text-sm sm:text-base text-rose-700 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Chưa đúng, hệ số của axit HCl là bao nhiêu?
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Phrase Builder Fill-in */}
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+                  <h3 className="text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest flex items-center gap-1.5">
+                    <CheckCircle2 className="w-5 h-5 text-indigo-550" />
+                    <span>Luyện tập 2: Hoàn thiện mẫu câu tiếng Anh</span>
+                  </h3>
+
+                  <p className="text-sm sm:text-base text-slate-600">Hoàn thiện mô tả tính chất hóa học bằng cách điền từ vựng tiếng Anh mục tiêu:</p>
+
+                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-sm sm:text-base text-slate-800 leading-relaxed font-bold shadow-inner">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span>"Active metals react with acid to produce</span>
+                      <input
+                        type="text"
+                        placeholder="e.g. hydrogen"
+                        value={guidedFillIn.p1}
+                        onChange={(e) => setGuidedFillIn({ p1: e.target.value, p2: "", isCorrect: null })}
+                        className="border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white text-indigo-755 font-black focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all w-32 text-center"
+                      />
+                      <span>gas and soluble salt."</span>
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                    <button
+                      onClick={checkGuidedFillIn}
+                      className="bg-indigo-655 hover:bg-indigo-700 text-white font-black text-sm px-6 py-3 rounded-xl transition-all shadow-md self-start"
+                    >
+                      Kiểm tra cụm từ / Verify Phrases
+                    </button>
+
+                    {guidedFillIn.isCorrect === true && (
+                      <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
+                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Đúng! Hydrogen (Hydro) là sản phẩm sủi bọt.
+                      </span>
+                    )}
+                    {guidedFillIn.isCorrect === false && (
+                      <span className="text-sm sm:text-base text-rose-700 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Điền từ thích hợp (vd: hydrogen hoặc hidro)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          )}
+
+          {/* STEP 4: PRACTICE (GUIDED & INDEPENDENT) */}
+          {currentStep === 4 && (
+            <div id="step-4-content" className="space-y-8 animate-fade-in">
+              
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Station 1 Card */}
+                <div className="lg:col-span-6 space-y-6">
+                  <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-xs sm:text-sm font-black text-indigo-750 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl uppercase tracking-wider">
+                        Trạm 1: Thử nghiệm dẫn điện (Conductivity)
+                      </span>
+                      <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                    </div>
+
+                    <h3 className="text-xl font-black text-slate-900 leading-tight">
+                      Chọn kim loại để khép mạch điện ảo
+                    </h3>
+                    <p className="text-sm text-slate-500">Nhấp chọn các vật mẫu khác nhau để xem bóng đèn có sáng lên rực rỡ hay không:</p>
+
+                    {/* Circuit representation - Bigger and more interactive */}
+                    <div className="bg-slate-100/60 border-2 border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[220px] space-y-6 relative shadow-inner">
+                      
+                      {/* Interactive lightbulb */}
+                      <div className="flex flex-col items-center">
+                        <div className={`w-20 h-20 rounded-full flex items-center justify-center text-5xl transition-all duration-300 ${
+                          selectedStation1Metal === "Copper" || selectedStation1Metal === "Aluminum" || selectedStation1Metal === "Iron"
+                            ? "bg-yellow-300 text-yellow-900 shadow-xl shadow-yellow-300/65 scale-110" 
+                            : "bg-slate-200 text-slate-400 border border-slate-350"
+                        }`}>
+                          💡
+                        </div>
+                        <span className="text-xs text-slate-500 mt-2.5 uppercase font-black tracking-widest">ĐÈN SÁNG / LIGHTBULB</span>
+                      </div>
+
+                      {/* Circuit path visualization */}
+                      <div className="w-full max-w-sm flex items-center justify-between px-4 border-t-4 border-dashed border-slate-300 pt-5 text-sm font-mono">
+                        <span className="font-extrabold text-slate-700">[Nguồn Điện]</span>
+                        <span className="text-indigo-650 font-black text-base animate-pulse">================</span>
+                        <span className={`px-3 py-1.5 border-2 rounded-xl font-black text-sm ${
+                          selectedStation1Metal 
+                            ? "bg-indigo-100 border-indigo-300 text-indigo-800 shadow-xs" 
+                            : "bg-slate-200/80 border-slate-300 text-slate-400 italic"
+                        }`}>
+                          {selectedStation1Metal || "Vật mẫu thử"}
+                        </span>
+                      </div>
+
+                      {/* Material selection grid */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full pt-3">
+                        {[
+                          { name: "Copper (Đồng)", conducts: true, label: "Copper" },
+                          { name: "Aluminum (Nhôm)", conducts: true, label: "Aluminum" },
+                          { name: "Wood (Gỗ khô)", conducts: false, label: "Wood" },
+                          { name: "Plastic (Nhựa)", conducts: false, label: "Plastic" },
+                        ].map((item, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleStation1Select(item.label)}
+                            className={`py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all text-center duration-300 ${
+                              selectedStation1Metal === item.label 
+                                ? "bg-indigo-650 border-indigo-650 text-white shadow-md scale-102" 
+                                : "bg-white border-slate-250 text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {item.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Lab notes input for Station 1 */}
+                    <div className="space-y-4 pt-3 border-t border-slate-100">
+                      <p className="text-sm font-black text-slate-800 uppercase tracking-widest">Phiếu kết quả Trạm 1:</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div className="space-y-1.5">
+                          <label className="font-extrabold text-slate-700">Copper (Đồng):</label>
+                          <select
+                            value={labReport1.copper}
+                            onChange={(e) => setLabReport1({ ...labReport1, copper: e.target.value })}
+                            className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold"
+                          >
+                            <option value="">-- Chọn hiện tượng --</option>
+                            <option value="glow">Đèn phát sáng (Dẫn điện)</option>
+                            <option value="no_glow">Đèn tắt (Không dẫn điện)</option>
+                          </select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="font-extrabold text-slate-700">Wood (Gỗ khô):</label>
+                          <select
+                            value={labReport1.wood}
+                            onChange={(e) => setLabReport1({ ...labReport1, wood: e.target.value })}
+                            className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold"
+                          >
+                            <option value="">-- Chọn hiện tượng --</option>
+                            <option value="glow">Đèn phát sáng (Dẫn điện)</option>
+                            <option value="no_glow">Đèn tắt (Không dẫn điện)</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Station 2 Card */}
+                <div className="lg:col-span-6 space-y-6">
+                  <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-xs sm:text-sm font-black text-rose-750 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl uppercase tracking-wider">
+                        Trạm 2: Đẩy kim loại thế mạng (Displacement)
+                      </span>
+                      <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+                    </div>
+
+                    <h3 className="text-xl font-black text-slate-900 leading-tight">
+                      Phản ứng đẩy kim loại: Zn + CuSO₄
+                    </h3>
+                    <p className="text-sm text-slate-500">Thêm thanh Kẽm vào dung dịch muối Đồng sunfat màu xanh lam:</p>
+
+                    {/* Reaction beaker simulation - Larger and cleaner */}
+                    <div className="bg-slate-100/60 border-2 border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[220px] space-y-6 relative shadow-inner">
+                      
+                      <div className="w-32 h-32 border-4 border-slate-350 rounded-b-2xl relative overflow-hidden bg-white shadow-xs">
+                        
+                        {/* CuSO4 blue solution with color fade */}
+                        <div className={`absolute inset-x-0 bottom-0 h-24 transition-all duration-1000 ${
+                          station2Step === 2 ? "bg-cyan-100/40" : "bg-blue-400/45"
+                        }`} />
+
+                        {/* Zinc nail inserted */}
+                        {station2Step >= 1 && (
+                          <div className={`absolute left-14 top-0 w-4 h-24 border-2 border-slate-400 transition-all duration-1000 ${
+                            station2Step === 2 ? "bg-amber-800 border-amber-900" : "bg-slate-300"
+                          }`}>
+                            {station2Step === 2 && (
+                              <span className="absolute bottom-2 text-[10px] text-white font-black flex items-center justify-center text-center leading-none">Cu đỏ</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex gap-3">
+                        <button
+                          onClick={triggerStation2}
+                          className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-xl transition-all shadow-md duration-300"
+                        >
+                          {station2Step === 0 ? "Thả thanh Kẽm / Insert Zn" : station2Step === 1 ? "Đợi phản ứng kết tủa" : "Hoàn thành phản ứng!"}
+                        </button>
+                        <button
+                          onClick={() => setStation2Step(0)}
+                          className="p-3 bg-slate-200 hover:bg-slate-300 rounded-xl text-slate-700 border border-slate-300 transition-colors"
+                        >
+                          <RotateCcw className="w-5 h-5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Equation displacement check */}
+                    <div className="space-y-4 pt-3 border-t border-slate-100">
+                      <p className="text-sm font-black text-slate-800 uppercase tracking-wider">Viết phương trình hóa học (CLIL Lab):</p>
+                      
+                      <div className="space-y-3">
+                        <select
+                          value={labReport2.znCu}
+                          onChange={(e) => setLabReport2({ znCu: e.target.value, isCorrect: null })}
+                          className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold text-slate-800"
+                        >
+                          <option value="">-- Chọn phương trình phản ứng thế đúng --</option>
+                          <option value="zn_cu">Zn + CuSO₄ → ZnSO₄ + Cu ↓ (màu đỏ bám vào kẽm)</option>
+                          <option value="cu_zn">Cu + ZnSO₄ → CuSO₄ + Zn (Không xảy ra phản ứng)</option>
+                        </select>
+
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                          <button
+                            onClick={checkLabReport2}
+                            className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm px-5 py-3 rounded-xl transition-all shadow-md self-start"
+                          >
+                            Xác nhận báo cáo / Check Lab
+                          </button>
+                          
+                          {labReport2.isCorrect === true && (
+                            <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
+                              <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Chính xác! Zn hoạt động hóa học mạnh hơn Cu.
+                            </span>
+                          )}
+                          {labReport2.isCorrect === false && (
+                            <span className="text-sm sm:text-base text-rose-705 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
+                              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Thử lại với phương trình chính xác.
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Science Practice Quiz */}
+              <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest">
+                    <Award className="w-5 h-5 text-indigo-550 animate-bounce" />
+                    <span>Bài tập luyện tập độc lập / Independent Practice Quiz</span>
+                  </div>
+                  {quizSubmitted && (
+                    <span className="text-sm sm:text-base font-black text-indigo-700 bg-indigo-50 border-2 border-indigo-200 px-3 py-1.5 rounded-xl self-start">
+                      Điểm thi của bạn: {quizScore} / {scienceQuestions.length + assertionQuestions.length}
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-8 pt-4">
+                  {scienceQuestions.map((q) => (
+                    <div key={q.id} className="space-y-3">
+                      <p className="text-base sm:text-lg font-black text-slate-900 leading-relaxed">{q.q_vi}</p>
+                      {showEnglish && <p className="text-sm text-slate-500 italic -mt-1">{q.q_en}</p>}
+                      
+                      <div className="grid grid-cols-1 gap-3 pt-1">
+                        {q.options.map((opt, oIdx) => {
+                          const isSelected = quizAnswers[q.id] === opt.val;
+                          const isCorrectAns = opt.val === q.correct;
+                          return (
+                            <button
+                              key={oIdx}
+                              disabled={quizSubmitted}
+                              onClick={() => setQuizAnswers({ ...quizAnswers, [q.id]: opt.val })}
+                              className={`text-left p-4 rounded-xl text-sm sm:text-base transition-all border-2 flex items-center justify-between duration-200 ${
+                                isSelected 
+                                  ? "bg-indigo-650 border-indigo-650 text-white font-black shadow-md scale-101" 
+                                  : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/50"
+                              } ${
+                                quizSubmitted && isCorrectAns 
+                                  ? "bg-emerald-100 border-emerald-400 text-emerald-900 font-extrabold" 
+                                  : ""
+                              }`}
+                            >
+                              <span>{opt.text_vi} {showEnglish && <span className="opacity-80 italic text-xs sm:text-sm">({opt.text_en})</span>}</span>
+                              {quizSubmitted && isCorrectAns && (
+                                <Check className="w-5 h-5 text-emerald-750 shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {quizSubmitted && (
+                        <div className="bg-slate-100/80 p-4 rounded-xl border-l-4 border-indigo-650 text-sm sm:text-base leading-relaxed text-slate-750">
+                          <p><strong className="text-slate-900">Giải thích:</strong> {q.explain_vi}</p>
+                          {showEnglish && <p className="text-slate-500 italic mt-1">{q.explain_en}</p>}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* Câu 6: Đánh giá nhận định Đúng / Sai */}
+                  <div className="border-t-2 border-slate-100 pt-8 space-y-5">
+                    <div className="space-y-2">
+                      <p className="text-base sm:text-lg font-black text-slate-900 leading-relaxed">
+                        Câu 6. Đánh dấu “Đúng” hoặc “Sai” vào ô nhận định dưới đây.
+                      </p>
+                      {showEnglish && (
+                        <p className="text-sm text-slate-500 italic">
+                          Question 6. Mark "True" or "False" for the assertions below. Correct the false statements.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border-2 border-slate-200 bg-white">
+                      <table className="min-w-full divide-y divide-slate-250 text-left">
+                        <thead className="bg-slate-50">
+                          <tr>
+                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider w-3/5">
+                              Nhận định / Assertion
+                            </th>
+                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider text-center w-2/5 font-mono">
+                              Đánh giá / Evaluation
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 bg-white">
+                          {assertionQuestions.map((item) => {
+                            const userAns = assertionsAnswers[item.id];
+                            const isCorrect = userAns === item.correct;
+                            return (
+                              <tr key={item.id} className="hover:bg-slate-50/55 transition-colors">
+                                <td className="px-5 py-5 space-y-2">
+                                  <p className="text-sm sm:text-base font-extrabold text-slate-850 leading-relaxed">{item.text_vi}</p>
+                                  {showEnglish && <p className="text-xs sm:text-sm text-slate-400 italic">{item.text_en}</p>}
+                                  
+                                  {quizSubmitted && (
+                                    <div className={`mt-3 p-4 rounded-xl text-xs sm:text-sm leading-relaxed ${
+                                      isCorrect ? "bg-emerald-55/60 text-emerald-900 border border-emerald-200" : "bg-rose-50 text-rose-900 border border-rose-200"
+                                    }`}>
+                                      <div className="flex items-center gap-2 font-black mb-1.5">
+                                        {isCorrect ? (
+                                          <span className="text-emerald-705">✓ Nhận định đúng!</span>
+                                        ) : (
+                                          <span className="text-rose-705">✗ Thử lại nhé!</span>
+                                        )}
+                                        <span className="text-slate-600 font-bold"> (Đáp án chính xác: {item.correct})</span>
+                                      </div>
+                                      <p><strong className="text-slate-900">Giải thích:</strong> {item.explain_vi}</p>
+                                      {showEnglish && <p className="text-slate-500 italic mt-1">{item.explain_en}</p>}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="px-5 py-5 align-middle">
+                                  <div className="flex items-center justify-center gap-2.5">
+                                    <button
+                                      disabled={quizSubmitted}
+                                      onClick={() => setAssertionsAnswers({ ...assertionsAnswers, [item.id]: "Đúng" })}
+                                      className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-black border-2 transition-all duration-300 flex items-center justify-center ${
+                                        userAns === "Đúng"
+                                          ? "bg-emerald-600 border-emerald-600 text-white shadow-sm scale-102"
+                                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                                      }`}
+                                    >
+                                      Đúng
+                                    </button>
+                                    <button
+                                      disabled={quizSubmitted}
+                                      onClick={() => setAssertionsAnswers({ ...assertionsAnswers, [item.id]: "Sai" })}
+                                      className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-black border-2 transition-all duration-300 flex items-center justify-center ${
+                                        userAns === "Sai"
+                                          ? "bg-rose-600 border-rose-600 text-white shadow-sm scale-102"
+                                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                                      }`}
+                                    >
+                                      Sai
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div className="flex gap-4">
+                  {!quizSubmitted ? (
+                    <button
+                      onClick={handleQuizSubmit}
+                      className="bg-indigo-650 hover:bg-indigo-750 text-white font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all shadow-md mt-4"
+                    >
+                      Nộp bài đánh giá / Submit Quiz
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setQuizAnswers({});
+                        setAssertionsAnswers({ a: "", b: "", c: "", d: "", e: "" });
+                        setQuizSubmitted(false);
+                        setQuizScore(0);
+                      }}
+                      className="bg-slate-150 hover:bg-slate-200 text-slate-800 font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all border-2 border-slate-255 mt-4"
+                    >
+                      Làm lại / Try Again
+                    </button>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* STEP 5: OUTPUT / PRODUCTION */}
+          {currentStep === 5 && (
+            <div id="step-5-content" className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in">
+              
+              {/* Left Column: Generator Workspace */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest">
+                    <Cpu className="w-5 h-5 text-indigo-500 animate-spin" />
+                    <span>Lập kế hoạch thuyết trình nhóm / Presentation Planner</span>
+                  </div>
+
+                  <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                    Xây dựng slide báo cáo nhanh 2 phút
+                  </h2>
+                  <p className="text-sm sm:text-base text-slate-500 font-medium">
+                    Chọn một kim loại và tính chất đặc trưng nổi bật của nó, sau đó điền ứng dụng thực tế để hệ thống tự ghép thành câu thuyết trình tiếng Anh chuẩn CLIL.
+                  </p>
+
+                  <form onSubmit={handleCreateSlide} className="space-y-5 pt-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      
+                      {/* Property selection */}
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-extrabold text-slate-700">Tính chất vật lí / Property:</label>
+                        <select
+                          value={selectedPresentationProperty}
+                          onChange={(e) => setSelectedPresentationProperty(e.target.value)}
+                          className="w-full border-2 border-slate-200 rounded-xl p-3.5 bg-slate-50 focus:bg-white text-sm sm:text-base font-extrabold text-indigo-805"
+                        >
+                          <option value="malleability">Malleability (Tính dẻo)</option>
+                          <option value="electrical conductivity">Electrical Conductivity (Dẫn điện)</option>
+                          <option value="thermal conductivity">Thermal Conductivity (Dẫn nhiệt)</option>
+                          <option value="metallic luster">Metallic Luster (Ánh kim)</option>
+                        </select>
+                      </div>
+
+                      {/* Metal selection */}
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-extrabold text-slate-700">Kim loại / Metal:</label>
+                        <select
+                          value={selectedPresentationMetal}
+                          onChange={(e) => setSelectedPresentationMetal(e.target.value)}
+                          className="w-full border-2 border-slate-200 rounded-xl p-3.5 bg-slate-50 focus:bg-white text-sm sm:text-base font-extrabold text-indigo-805"
+                        >
+                          <option value="Gold">Gold (Vàng)</option>
+                          <option value="Copper">Copper (Đồng)</option>
+                          <option value="Aluminum">Aluminum (Nhôm)</option>
+                          <option value="Silver">Silver (Bạc)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Sentence builder */}
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-extrabold text-slate-700">Ứng dụng thực tế cụ thể của bạn / Application details:</label>
+                      <textarea
+                        value={presentationApplication}
+                        onChange={(e) => setPresentationApplication(e.target.value)}
+                        placeholder="Ví dụ: manufacturing electrical wires, crafting premium royal jewelry decoration..."
+                        className="w-full border-2 border-slate-200 rounded-xl p-4 text-sm sm:text-base focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all focus:outline-none min-h-[90px] font-medium"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all shadow-md duration-300 w-full"
+                    >
+                      Tạo Slide báo cáo / Generate Presentation Slide
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              {/* Right Column: Mini Presentation Slide Deck & Timer */}
+              <div className="lg:col-span-5 space-y-6">
+                
+                {/* Visualizer card mimicking real slide deck - Massive text */}
+                <div className="bg-slate-900 border-2 border-slate-800 rounded-3xl p-8 text-white shadow-lg flex flex-col justify-between min-h-[300px] relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                  
+                  <div className="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+                    <span className="text-xs font-black tracking-widest text-indigo-400 uppercase">Live Projector Slide Board</span>
+                    <span className="text-xs bg-emerald-500/15 border border-emerald-500/20 px-2.5 py-1 rounded-md text-emerald-400 uppercase tracking-wider font-extrabold animate-pulse">Active Screen</span>
+                  </div>
+
+                  {presentationSlides.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center space-y-3 py-10">
+                      <span className="text-5xl">🎦</span>
+                      <p className="text-sm sm:text-base text-slate-400 font-bold">Chưa có slide báo cáo nào được tạo lập. Hãy điền thông tin bên trái để lưu slide!</p>
+                    </div>
+                  ) : (
+                    <div className="flex-1 space-y-4 pt-3">
+                      <div className="bg-slate-950/65 border border-slate-800 p-5 rounded-2xl space-y-3 shadow-inner">
+                        <p className="text-xs font-black uppercase tracking-wider text-indigo-400">
+                          BÁO CÁO CỦA NHÓM {presentationSlides.length} / Slide Deck
+                        </p>
+                        <h4 className="text-2xl font-black text-white tracking-tight">
+                          Topic: {presentationSlides[presentationSlides.length - 1].metal}
+                        </h4>
+                        <p className="text-base sm:text-lg text-slate-200 italic pl-4 border-l-4 border-indigo-550 leading-relaxed font-sans">
+                          "Because of its <span className="text-amber-300 font-extrabold underline">{presentationSlides[presentationSlides.length - 1].property}</span>, 
+                          the metal <span className="text-sky-300 font-extrabold">{presentationSlides[presentationSlides.length - 1].metal}</span> is used for 
+                          <span className="text-white font-extrabold font-sans"> {presentationSlides[presentationSlides.length - 1].app}</span>."
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-500 font-bold">
+                    <span>Tổng số slide đã tạo: {presentationSlides.length}</span>
+                    <button
+                      onClick={() => setPresentationSlides([])}
+                      className="text-xs text-rose-400 hover:text-rose-350 transition-colors bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20"
+                    >
+                      Xóa danh sách / Reset
+                    </button>
+                  </div>
+                </div>
+
+                {/* Built-in Classroom Timer - Big prominent display */}
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs sm:text-sm font-black text-slate-700 uppercase tracking-widest flex items-center gap-1.5">
+                      <Timer className="w-5 h-5 text-indigo-650 animate-pulse" />
+                      <span>Đồng hồ bấm giờ thuyết trình / Presentation Timer</span>
+                    </span>
+                    <span className="text-3xl font-mono font-black text-indigo-650 tracking-tight">
+                      {Math.floor(timerCount / 60)}:{(timerCount % 60).toString().padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setTimerRunning(!timerRunning)}
+                      className={`flex-1 py-3.5 rounded-xl text-xs sm:text-sm font-black transition-all duration-300 shadow-md ${
+                        timerRunning 
+                          ? "bg-rose-500 hover:bg-rose-600 text-white" 
+                          : "bg-indigo-650 hover:bg-indigo-700 text-white"
+                      }`}
+                    >
+                      {timerRunning ? "Tạm dừng / Pause Timer" : "Bắt đầu tính giờ / Start Timer"}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setTimerCount(120);
+                        setTimerRunning(false);
+                      }}
+                      className="px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-250 rounded-xl text-xs sm:text-sm font-black transition-colors"
+                    >
+                      Đặt lại
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          )}
+
+          {/* STEP 6: ASSESSMENT & FEEDBACK */}
+          {currentStep === 6 && (
+            <div id="step-6-content" className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+              
+              {/* Vocabulary Matching Exit Ticket & Success Criteria */}
+              <div className="space-y-8">
+                
+                {/* Vocabulary Matching Card */}
+                <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                  <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <h3 className="text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest flex items-center gap-1.5">
+                      <BookOpen className="w-5 h-5" />
+                      <span>Ghép từ vựng trọng tâm bài học / Key Vocabulary Match</span>
+                    </h3>
+                    {vocabSubmitted && (
+                      <span className="text-sm sm:text-base font-black text-emerald-805 bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-xl">
+                        Kết quả: {vocabScore} / 12
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Nối thuật ngữ khoa học tiếng Anh tương ứng với nghĩa tiếng Việt thích hợp để tự đánh giá mức độ tiếp thu từ vựng:
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    {[
+                      { key: "metal", label: "1. metal", options: ["kim loại", "ánh kim", "trang sức", "búa"] },
+                      { key: "malleable", label: "2. malleable", options: ["có tính dẻo", "tính dẻo", "uốn cong", "dây điện"] },
+                      { key: "malleability", label: "3. malleability", options: ["tính dẻo", "có tính dẻo", "sáng bóng", "thìa"] },
+                      { key: "conduct electricity", label: "4. conduct electricity", options: ["dẫn điện", "dẫn nhiệt", "uốn cong", "kim loại"] },
+                      { key: "conduct heat", label: "5. conduct heat", options: ["dẫn nhiệt", "dẫn điện", "búa", "trang sức"] },
+                      { key: "metallic lustre", label: "6. metallic lustre", options: ["ánh kim", "sáng bóng", "thìa", "dây điện"] },
+                      { key: "shiny", label: "7. shiny", options: ["sáng bóng", "ánh kim", "có tính dẻo", "uốn cong"] },
+                      { key: "bend", label: "8. bend", options: ["uốn cong", "búa", "thìa", "tính dẻo"] },
+                      { key: "hammer", label: "9. hammer", options: ["búa", "dây điện", "kim loại", "sáng bóng"] },
+                      { key: "wire", label: "10. wire", options: ["dây điện", "thìa", "uốn cong", "có tính dẻo"] },
+                      { key: "spoon", label: "11. spoon", options: ["thìa", "búa", "trang sức", "dẫn nhiệt"] },
+                      { key: "jewellery", label: "12. jewellery", options: ["trang sức", "kim loại", "ánh kim", "dẫn điện"] }
+                    ].map((item) => {
+                      // Ensure the correct answer is always one of the choices
+                      const correctAns = keyVocabList.find(v => v.en === item.key)?.vi || "";
+                      const uniqueOptions = Array.from(new Set([correctAns, ...item.options]));
+                      
+                      return (
+                        <div key={item.key} className="space-y-2 bg-slate-50/70 p-4 rounded-2xl border-2 border-slate-100 shadow-xs">
+                          <label className="font-extrabold text-slate-800 text-sm sm:text-base flex justify-between">
+                            <span>{item.label}</span>
+                            {vocabSubmitted && (
+                              matchingPairs[item.key] === correctAns ? (
+                                <span className="text-emerald-700 font-extrabold text-xs sm:text-sm bg-emerald-100 px-2 py-0.5 rounded-lg border border-emerald-200">✓ Đúng</span>
+                              ) : (
+                                <span className="text-rose-700 font-extrabold text-xs sm:text-sm bg-rose-100 px-2 py-0.5 rounded-lg border border-rose-200">✗ {correctAns}</span>
+                              )
+                            )}
+                          </label>
+                          <select
+                            disabled={vocabSubmitted}
+                            value={matchingPairs[item.key]}
+                            onChange={(e) => setMatchingPairs({ ...matchingPairs, [item.key]: e.target.value })}
+                            className="w-full border-2 border-slate-200 rounded-xl p-3 bg-white text-sm sm:text-base font-extrabold focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all focus:outline-none text-indigo-900"
+                          >
+                            <option value="">-- Chọn nghĩa đúng --</option>
+                            {uniqueOptions.map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {!vocabSubmitted ? (
+                    <button
+                      onClick={handleVocabSubmit}
+                      className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all w-full mt-4 shadow-md duration-300"
+                    >
+                      Xác nhận ghép từ / Verify Vocabulary
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setMatchingPairs({
+                          "metal": "",
+                          "malleable": "",
+                          "malleability": "",
+                          "conduct electricity": "",
+                          "conduct heat": "",
+                          "metallic lustre": "",
+                          "shiny": "",
+                          "bend": "",
+                          "hammer": "",
+                          "wire": "",
+                          "spoon": "",
+                          "jewellery": "",
+                        });
+                        setVocabSubmitted(false);
+                        setVocabScore(0);
+                      }}
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all border-2 border-slate-255 w-full mt-4"
+                    >
+                      Đặt lại trò chơi / Reset
+                    </button>
+                  )}
+                </div>
+
+                {/* Success criteria evaluation block */}
+                <div className="bg-slate-900 border-2 border-slate-800 rounded-3xl p-8 text-white shadow-md relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                  
+                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black tracking-widest text-indigo-400 uppercase mb-4">
+                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                    <span>Tiêu chí đạt / Success Criteria (Mục tiêu KHTN 9)</span>
+                  </div>
+
+                  <p className="text-sm sm:text-lg text-slate-200 leading-relaxed font-bold">
+                    Học sinh đạt mục tiêu bài học khi hoàn thành đúng trên 80% câu hỏi Exit Ticket khoa học kết hợp sử dụng thành thạo ít nhất 3 thuật ngữ mục tiêu bằng tiếng Anh (malleability, conductivity, luster) trong phần thuyết trình và thực hành nhóm.
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+          )}
 
         </div>
 
-        {/* SECTION 5: FUN FACTS / EXTREMES TABLE/CARDS - CUSTOM COLOR PRESETS */}
-        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2.5 border-b border-slate-200/60 pb-4 mb-6">
-            <Award className="w-5 h-5 text-indigo-600" />
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Hoạt động 4: Góc khám phá kỷ lục thế giới kim loại / Fun Facts & Records
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            
-            {/* Fact 1 - Gold Card */}
-            <div className="bg-gradient-to-br from-amber-50/60 via-white to-amber-50/20 border border-amber-200/70 hover:border-amber-400 shadow-xs hover:shadow-sm rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between transition-all duration-200">
-              <div className="space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-extrabold text-amber-700 bg-amber-100/60 border border-amber-200/60 px-2 py-0.5 rounded-md uppercase tracking-widest">Dẻo Nhất</span>
-                  <span className="text-amber-600 font-extrabold text-xs bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">Au</span>
-                </div>
-                <h4 className="text-lg font-extrabold text-slate-900">Vàng (Gold)</h4>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                  1 gam vàng có thể được kéo dãn thành sợi siêu mảnh dài gần 2.000 mét mà không đứt!
-                </p>
-              </div>
-              {showEnglish && (
-                <p className="text-[10px] text-slate-400 border-t border-amber-100/60 mt-4 pt-2.5 italic font-sans">
-                  1g of gold can be drawn into a microscopic wire stretching nearly 2 km.
-                </p>
-              )}
-            </div>
-
-            {/* Fact 2 - Silver Card */}
-            <div className="bg-gradient-to-br from-slate-100/40 via-white to-slate-150/10 border border-slate-200 hover:border-slate-400 shadow-xs hover:shadow-sm rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between transition-all duration-200">
-              <div className="space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-extrabold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md uppercase tracking-widest">Dẫn điện tốt nhất</span>
-                  <span className="text-slate-600 font-extrabold text-xs bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200/60">Ag</span>
-                </div>
-                <h4 className="text-lg font-extrabold text-slate-900">Bạc (Silver)</h4>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                  Đạt chỉ số dẫn điện và dẫn nhiệt cao nhất hành tinh, tiếp sau đó là Đồng, Vàng, Nhôm.
-                </p>
-              </div>
-              {showEnglish && (
-                <p className="text-[10px] text-slate-400 border-t border-slate-200/60 mt-4 pt-2.5 italic font-sans">
-                  Top electrical & thermal conductor, followed in order by Cu, Au, Al, Fe.
-                </p>
-              )}
-            </div>
-
-            {/* Fact 3 - Tungsten Card */}
-            <div className="bg-gradient-to-br from-stone-50/60 via-white to-stone-100/20 border border-stone-200/80 hover:border-stone-400 shadow-xs hover:shadow-sm rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between transition-all duration-200">
-              <div className="space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-extrabold text-stone-700 bg-stone-100/60 border border-stone-200 px-2 py-0.5 rounded-md uppercase tracking-widest">Nhiệt độ nóng chảy cực cao</span>
-                  <span className="text-stone-600 font-extrabold text-xs bg-stone-50 px-2 py-0.5 rounded-md border border-stone-200/60">W</span>
-                </div>
-                <h4 className="text-lg font-extrabold text-slate-900">Tungsten (Vonfram)</h4>
-                <p className="text-base font-black text-amber-700">
-                  3.422 °C
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                  Chịu nhiệt vượt trội nên được ứng dụng làm sợi tóc bóng đèn và hợp kim tên lửa phản lực.
-                </p>
-              </div>
-              {showEnglish && (
-                <p className="text-[10px] text-slate-400 border-t border-stone-200/50 mt-4 pt-2.5 italic font-sans">
-                  Extremely heat-resistant, used for traditional incandescent filaments.
-                </p>
-              )}
-            </div>
-
-            {/* Fact 4 - Mercury Card */}
-            <div className="bg-gradient-to-br from-cyan-50/40 via-white to-cyan-100/10 border border-cyan-200/70 hover:border-cyan-400 shadow-xs hover:shadow-sm rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between transition-all duration-200">
-              <div className="space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-extrabold text-cyan-700 bg-cyan-100/60 border border-cyan-200/60 px-2 py-0.5 rounded-md uppercase tracking-widest">Nhiệt độ nóng chảy cực thấp</span>
-                  <span className="text-cyan-600 font-extrabold text-xs bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-100">Hg</span>
-                </div>
-                <h4 className="text-lg font-extrabold text-slate-900">Thủy ngân (Mercury)</h4>
-                <p className="text-base font-black text-cyan-700">
-                  -38.83 °C
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                  Là kim loại nguyên chất duy nhất tồn tại ở thể lỏng linh động tại nhiệt độ phòng.
-                </p>
-              </div>
-              {showEnglish && (
-                <p className="text-[10px] text-slate-400 border-t border-cyan-100/60 mt-4 pt-2.5 italic font-sans">
-                  The only pure metal found in liquid state at normal ambient temperatures.
-                </p>
-              )}
-            </div>
-
-          </div>
-        </section>
-
-        {/* SECTION 6: KNOWLEDGE CONSOLIDATION QUIZ (20 QUESTIONS) - PROFESSIONAL QUIZ APP DESIGN */}
-        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200/60 pb-5">
-            <div className="flex items-center gap-2.5">
-              <ClipboardList className="w-6 h-6 text-indigo-600" />
-              <div>
-                <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  Hoạt động 5: Trắc nghiệm ôn tập củng cố kiến thức
-                </h3>
-                {showEnglish && (
-                  <p className="text-xs text-slate-500 font-medium italic mt-0.5">
-                    Interactive Knowledge Consolidation & Review Quiz (20 Chemistry Questions)
-                  </p>
-                )}
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2 bg-indigo-50 border border-indigo-100 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-indigo-700">
-              <span>Độ chính xác / Accuracy:</span>
-              <span className="bg-indigo-600 text-white px-2 py-0.5 rounded-md font-bold">
-                {score}/{quizQuestions.length}
-              </span>
-            </div>
-          </div>
-
-          {!showResults ? (
-            <div className="space-y-6">
-              {/* Question progress and header */}
-              <div className="flex justify-between items-center text-xs text-slate-400 font-bold uppercase tracking-wider">
-                <span>Câu hỏi / Question {currentQuestionIndex + 1} / {quizQuestions.length}</span>
-                <span className="text-indigo-600">
-                  {Math.round((currentQuestionIndex / quizQuestions.length) * 100)}% Hoàn thành / Complete
-                </span>
-              </div>
-
-              {/* Progress bar */}
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/30">
-                <div 
-                  className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 transition-all duration-300" 
-                  style={{ width: `${((currentQuestionIndex) / quizQuestions.length) * 100}%` }}
-                />
-              </div>
-
-              {/* Question Text */}
-              <div className="bg-slate-50 border border-slate-200/60 p-5 rounded-2xl space-y-2">
-                <h4 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                  {currentQuestionIndex + 1}. {quizQuestions[currentQuestionIndex].question_vi}
-                </h4>
-                {showEnglish && (
-                  <p className="text-sm text-slate-500 italic pl-4 border-l-2 border-indigo-200 font-light font-sans">
-                    {quizQuestions[currentQuestionIndex].question_en}
-                  </p>
-                )}
-              </div>
-
-              {/* Answer options */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {quizQuestions[currentQuestionIndex].options_vi.map((option_vi, optionIdx) => {
-                  const option_en = quizQuestions[currentQuestionIndex].options_en[optionIdx];
-                  const isSelected = selectedAnswer === optionIdx;
-                  const isCorrectAnswer = optionIdx === quizQuestions[currentQuestionIndex].correctAnswer;
-                  
-                  let buttonClass = "w-full text-left p-4.5 rounded-2xl border transition-all duration-200 text-sm flex items-start gap-3.5 relative ";
-                  if (!isSubmitted) {
-                    if (isSelected) {
-                      buttonClass += "bg-indigo-50/50 border-indigo-500 text-indigo-950 font-semibold ring-2 ring-indigo-500/15 shadow-xs";
-                    } else {
-                      buttonClass += "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50 text-slate-700 shadow-none";
-                    }
-                  } else {
-                    // Submitted
-                    if (isCorrectAnswer) {
-                      buttonClass += "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold ring-2 ring-emerald-500/15";
-                    } else if (isSelected) {
-                      buttonClass += "bg-rose-50 border-rose-400 text-rose-950 ring-2 ring-rose-500/10";
-                    } else {
-                      buttonClass += "bg-white border-slate-100 text-slate-400 opacity-50 shadow-none";
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={optionIdx}
-                      disabled={isSubmitted}
-                      onClick={() => setSelectedAnswer(optionIdx)}
-                      className={buttonClass}
-                    >
-                      <span className={`flex items-center justify-center w-6 h-6 rounded-lg font-bold text-xs shrink-0 ${
-                        isSelected 
-                          ? "bg-indigo-600 text-white" 
-                          : isSubmitted && isCorrectAnswer 
-                            ? "bg-emerald-600 text-white" 
-                            : "bg-slate-100 text-slate-600"
-                      }`}>
-                        {String.fromCharCode(65 + optionIdx)}
-                      </span>
-                      <div className="space-y-0.5 flex-1 pr-4">
-                        <p className="font-semibold text-slate-800">{option_vi}</p>
-                        {showEnglish && (
-                          <p className="text-xs text-slate-500 italic font-light font-sans">{option_en}</p>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Feedback Explanation */}
-              {isSubmitted && (
-                <div className={`p-5 rounded-2xl border ${
-                  selectedAnswer === quizQuestions[currentQuestionIndex].correctAnswer
-                    ? "bg-emerald-50/50 border-emerald-200"
-                    : "bg-rose-50/40 border-rose-200"
-                } space-y-3`}>
-                  <div className="flex items-center gap-2">
-                    {selectedAnswer === quizQuestions[currentQuestionIndex].correctAnswer ? (
-                      <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Trả lời chính xác / Correct Answer!
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-800">
-                        <X className="w-4 h-4 text-rose-600" /> Trả lời chưa đúng / Incorrect Answer!
-                      </span>
-                    )}
-                  </div>
-                  
-                  <div className="text-xs sm:text-sm leading-relaxed text-slate-700 space-y-1.5 bg-white/60 p-4 rounded-xl border border-slate-200/50">
-                    <p className="font-medium">
-                      <strong className="text-slate-900 font-extrabold">💡 Giải thích khoa học:</strong> {quizQuestions[currentQuestionIndex].explanation_vi}
-                    </p>
-                    {showEnglish && (
-                      <p className="text-slate-500 italic pl-3 border-l-2 border-slate-200 font-light font-sans">
-                        <strong className="text-slate-900 font-bold not-italic">💡 Explanation:</strong> {quizQuestions[currentQuestionIndex].explanation_en}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Action button */}
-              <div className="flex justify-end pt-2">
-                {!isSubmitted ? (
-                  <button
-                    onClick={handleSubmitAnswer}
-                    disabled={selectedAnswer === null}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-md active:scale-98 ${
-                      selectedAnswer === null
-                        ? "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed shadow-none"
-                        : "bg-indigo-600 text-white hover:bg-indigo-500 shadow-indigo-600/20"
-                    }`}
-                  >
-                    Xác nhận nộp bài / Submit Answer
-                  </button>
-                ) : (
-                  <button
-                    onClick={handleNextQuestion}
-                    className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-md active:scale-98 shadow-slate-900/15"
-                  >
-                    <span>
-                      {currentQuestionIndex + 1 === quizQuestions.length 
-                        ? "Xem tổng kết điểm / View Final Results" 
-                        : "Câu tiếp theo / Next Question"}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            /* Results Screen */
-            <div className="text-center py-10 px-4 space-y-6 max-w-xl mx-auto">
-              <div className="inline-flex p-4.5 bg-indigo-50 border border-indigo-100 rounded-full text-indigo-600 shadow-xs">
-                <Award className="w-12 h-12" />
-              </div>
-              
-              <div className="space-y-1.5">
-                <h4 className="text-2xl font-black text-slate-900">Chúc mừng bạn đã hoàn thành bài ôn tập!</h4>
-                {showEnglish && (
-                  <p className="text-sm text-slate-500 font-medium italic font-sans">You have successfully completed the review test!</p>
-                )}
-              </div>
-
-              <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-6 space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-200/60 pb-3">
-                  <span className="text-sm text-slate-600 font-semibold">Tổng câu hỏi / Total Questions:</span>
-                  <span className="font-extrabold text-slate-900">{quizQuestions.length}</span>
-                </div>
-                <div className="flex justify-between items-center border-b border-slate-200/60 pb-3">
-                  <span className="text-sm text-slate-600 font-semibold">Trả lời đúng / Correct answers:</span>
-                  <span className="font-extrabold text-emerald-600">{score}</span>
-                </div>
-                <div className="flex justify-between items-center border-b border-slate-200/60 pb-3">
-                  <span className="text-sm text-slate-600 font-semibold">Trả lời sai / Incorrect answers:</span>
-                  <span className="font-extrabold text-rose-500">{quizQuestions.length - score}</span>
-                </div>
-                <div className="flex justify-between items-center pt-2">
-                  <span className="text-sm text-indigo-950 font-extrabold">Tỉ lệ chính xác / Score Rate:</span>
-                  <span className="font-black text-indigo-600 text-xl">
-                    {Math.round((score / quizQuestions.length) * 100)}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-4">
-                <button
-                  onClick={handleResetQuiz}
-                  className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3.5 rounded-xl font-bold text-sm transition-all shadow-md active:scale-98 shadow-indigo-600/20 w-full sm:w-auto"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Bắt đầu ôn tập lại / Retake Quiz</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-
       </main>
 
-      {/* FOOTER */}
-      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-500 text-xs sm:text-sm space-y-2 mt-20 pt-8 border-t border-slate-200/80">
-        <p className="font-extrabold text-slate-800 text-sm">
-          👩‍🏫 Người phát triển: Cô Huỳnh Thị Thùy Dương
-        </p>
-        <p className="text-xs text-slate-500 font-medium">
-          Giáo viên Khoa học tự nhiên, Trường THCS Lý Tự Trọng, Phường Long Hoa, Thị xã Hòa Thành, Tỉnh Tây Ninh
-        </p>
-        {showEnglish && (
-          <p className="text-[11px] text-slate-400 italic font-sans">
-            Developed by: Ms. Huynh Thi Thuy Duong (Science Teacher at Ly Tu Trong Secondary School, Long Hoa Ward, Hoa Thanh Town, Tay Ninh Province)
+      {/* DEVELOPER CREDITS FOOTER */}
+      <footer id="developer-footer" className="mt-16 border-t-2 border-slate-200 bg-white py-10 shadow-inner">
+        <div className="max-w-7xl mx-auto px-6 text-center space-y-3">
+          <p className="text-xs font-black text-indigo-500 uppercase tracking-widest">
+            {showEnglish ? "Program Developer" : "Người thiết triển khai chương trình"}
           </p>
-        )}
-        <div className="pt-3 text-[11px] text-slate-400 border-t border-slate-200/40 mt-5 max-w-xl mx-auto space-y-1">
-          <p className="font-medium">
-            🏫 Sản phẩm số hóa đồng hành cùng Bài học Khoa học tự nhiên 9 - Bộ sách Kết nối tri thức với cuộc sống.
-          </p>
-          {showEnglish && (
-            <p className="italic font-sans">
-              Digital product built to support 9th-grade Science classroom instruction based on the "Connecting Knowledge to Life" curriculum.
-            </p>
-          )}
+          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 text-base sm:text-lg text-slate-800 font-extrabold">
+            <span className="text-indigo-705 font-black">Cô Huỳnh Thị Thùy Dương</span>
+            <span className="hidden sm:inline text-slate-305">•</span>
+            <span>
+              {showEnglish 
+                ? "Science Teacher at Lý Tự Trọng Secondary School, Long Hoa Ward, Tây Ninh Province" 
+                : "Giáo viên KHTN trường THCS Lý Tự Trọng, Phường Long Hoa, Tỉnh Tây Ninh"}
+            </span>
+          </div>
         </div>
       </footer>
     </div>
