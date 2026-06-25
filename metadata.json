@@ -1,0 +1,6 @@
+{
+  "name": "Bài 18: Tính chất chung của kim loại",
+  "description": "Interactive 9th-grade Science lesson about the general properties of metals (bilingual Vietnamese/English).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
