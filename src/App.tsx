@@ -294,6 +294,60 @@ export default function App() {
 
       <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
         
+        {/* PREMIUM HERO BANNER - Matching user reference image exactly */}
+        <section 
+          id="hero-banner" 
+          className="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-xl min-h-[380px] sm:min-h-[460px] flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-16 md:px-16 md:py-20 bg-cover bg-center"
+          style={{ 
+            backgroundImage: `url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1920')` 
+          }}
+        >
+          {/* Dark high-contrast overlay to ensure perfect text accessibility */}
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/40 to-slate-950/70 pointer-events-none" />
+          
+          <div className="relative z-10 space-y-6">
+            {/* Top capsule badge */}
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md text-white font-black tracking-widest text-[10px] sm:text-xs uppercase max-w-max select-none animate-pulse">
+              <span>✨ NATURAL SCIENCE · GRADE 9 · KHOA HỌC TỰ NHIÊN 9</span>
+            </div>
+
+            {/* Lesson Indicators */}
+            <div className="space-y-1.5">
+              <p className="text-xs sm:text-sm font-black text-white/95 uppercase tracking-wider leading-snug drop-shadow-sm">
+                LESSON 18: GENERAL PROPERTIES OF METALS — I. PHYSICAL PROPERTIES
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-white/70 leading-normal drop-shadow-sm">
+                Bài 18: Tính chất chung của kim loại — I. Tính chất vật lý
+              </p>
+            </div>
+
+            {/* Huge Main Title */}
+            <div className="space-y-1">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-none tracking-tight drop-shadow-lg">
+                Physical Properties
+              </h1>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-none tracking-tight drop-shadow-lg">
+                of Metals
+              </h1>
+            </div>
+
+            {/* Gold/Orange Subtitle */}
+            <p className="text-xl sm:text-2xl md:text-3xl font-extrabold text-amber-400 drop-shadow-md">
+              Tính chất vật lí của kim loại
+            </p>
+
+            {/* Short Descriptions */}
+            <div className="space-y-2 max-w-3xl border-t border-white/10 pt-6 mt-4">
+              <p className="text-sm sm:text-base md:text-lg font-semibold text-white/95 leading-relaxed drop-shadow-sm">
+                A bilingual interactive lesson for 9th graders. Discover why metals are essential to our everyday world.
+              </p>
+              <p className="text-xs sm:text-sm text-white/75 font-medium leading-relaxed drop-shadow-sm">
+                Bài giảng tương tác song ngữ dành cho học sinh lớp 9. Cùng khám phá vì sao kim loại lại quan trọng trong cuộc sống.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* PROGRESS STEP NAVIGATION - Huge, professional tabs */}
         <section id="progress-stepper" className="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-extrabold text-slate-500 uppercase tracking-widest mb-4 px-2">
