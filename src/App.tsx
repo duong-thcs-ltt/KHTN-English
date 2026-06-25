@@ -28,27 +28,15 @@ import {
   Volume2
 } from "lucide-react";
 
+import { keyVocabList, scienceQuestions, assertionQuestions } from "./data";
+
 // Types
 interface WordCloudWord {
   text: string;
   count: number;
 }
 
-// III. TỪ VỰNG TRỌNG TÂM (Key Vocabulary)
-const keyVocabList = [
-  { en: "metal", vi: "kim loại", type: "Noun", phonetic: "/ˈmetl/", example_en: "Iron is a common metal used in construction.", example_vi: "Sắt là một kim loại phổ biến được sử dụng trong xây dựng." },
-  { en: "malleable", vi: "có tính dẻo", type: "Adjective", phonetic: "/ˈmæliəbl/", example_en: "Gold is highly malleable and can be beaten into thin sheets.", example_vi: "Vàng rất dẻo và có thể dát thành những lá mỏng." },
-  { en: "malleability", vi: "tính dẻo", type: "Noun", phonetic: "/ˌmæliəˈbɪləti/", example_en: "Malleability is an important property of copper.", example_vi: "Tính dẻo là một tính chất quan trọng của đồng." },
-  { en: "conduct electricity", vi: "dẫn điện", type: "Verb phrase", phonetic: "/kənˈdʌkt ɪˌlekˈtrɪsəti/", example_en: "Copper wires are used to conduct electricity.", example_vi: "Dây đồng được dùng để dẫn điện." },
-  { en: "conduct heat", vi: "dẫn nhiệt", type: "Verb phrase", phonetic: "/kənˈdʌkt hiːt/", example_en: "Aluminum pots conduct heat very quickly.", example_vi: "Xoong nồi bằng nhôm dẫn nhiệt rất nhanh." },
-  { en: "metallic lustre", vi: "ánh kim", type: "Noun", phonetic: "/məˈtælɪk ˈlʌstə(r)/", example_en: "Polished silver shows a brilliant metallic lustre.", example_vi: "Bạc được đánh bóng thể hiện ánh kim rực rỡ." },
-  { en: "shiny", vi: "sáng bóng", type: "Adjective", phonetic: "/ˈʃaɪni/", example_en: "The new gold ring is very shiny.", example_vi: "Chiếc nhẫn vàng mới rất sáng bóng." },
-  { en: "bend", vi: "uốn cong", type: "Verb", phonetic: "/bend/", example_en: "You can bend the copper wire easily.", example_vi: "Bạn có thể uốn cong dây đồng một cách dễ dàng." },
-  { en: "hammer", vi: "búa", type: "Noun/Verb", phonetic: "/ˈhæmə(r)/", example_en: "Use a hammer to test the malleability of the metal.", example_vi: "Sử dụng búa để kiểm tra tính dẻo của kim loại." },
-  { en: "wire", vi: "dây điện", type: "Noun", phonetic: "/ˈwaɪə(r)/", example_en: "The electrical wire is made of copper.", example_vi: "Dây điện được làm bằng đồng." },
-  { en: "spoon", vi: "thìa", type: "Noun", phonetic: "/spuːn/", example_en: "The stainless steel spoon conducts heat when placed in hot soup.", example_vi: "Thìa inox dẫn nhiệt khi đặt trong súp nóng." },
-  { en: "jewellery", vi: "trang sức", type: "Noun", phonetic: "/ˈdʒuːəlri/", example_en: "Gold and silver are widely used to make jewellery.", example_vi: "Vàng và bạc được sử dụng rộng rãi để chế tác trang sức." }
-];
+// keyVocabList is imported from ./data
 
 export default function App() {
   // Global Bilingual Mode Toggle
@@ -214,122 +202,7 @@ export default function App() {
     setPresentationApplication("");
   };
 
-  // Exit Ticket Data
-  const scienceQuestions = [
-    {
-      id: 1,
-      q_vi: "Câu 1. Kim loại có những tính chất vật lý chung nào sau đây?",
-      q_en: "1. Which of the following are the general physical properties of metals?",
-      options: [
-        { text_vi: "A. Tính dẻo, tính dẫn điện, nhiệt độ nóng chảy cao.", text_en: "A. Malleability, electrical conductivity, high melting point.", val: 0 },
-        { text_vi: "B. Tính dẫn điện, tính dẫn nhiệt, có khối lượng riêng lớn và có ánh kim.", text_en: "B. Electrical conductivity, thermal conductivity, high density, and metallic lustre.", val: 1 },
-        { text_vi: "C. Tính dẻo, tính dẫn điện, tính dẫn nhiệt và có ánh kim.", text_en: "C. Malleability, electrical conductivity, thermal conductivity, and metallic lustre.", val: 2 },
-        { text_vi: "D. Tính dẻo, có ánh kim, rất cứng.", text_en: "D. Malleability, metallic lustre, very hard.", val: 3 },
-      ],
-      correct: 2,
-      explain_vi: "Kim loại có 4 tính chất vật lý chung là: tính dẻo, tính dẫn điện, tính dẫn nhiệt và có ánh kim.",
-      explain_en: "Metals have 4 general physical properties: malleability, electrical conductivity, thermal conductivity, and metallic lustre."
-    },
-    {
-      id: 2,
-      q_vi: "Câu 2. Trong các kim loại sau đây, kim loại dẻo nhất là:",
-      q_en: "2. Among the following metals, which is the most malleable?",
-      options: [
-        { text_vi: "A. đồng (Cu).", text_en: "A. copper (Cu).", val: 0 },
-        { text_vi: "B. nhôm (Al).", text_en: "B. aluminum (Al).", val: 1 },
-        { text_vi: "C. bạc (Ag).", text_en: "C. silver (Ag).", val: 2 },
-        { text_vi: "D. vàng (Au).", text_en: "D. gold (Au).", val: 3 },
-      ],
-      correct: 3,
-      explain_vi: "Vàng (Au) là kim loại dẻo nhất (có thể dát mỏng đến mức ánh sáng có thể đi qua).",
-      explain_en: "Gold (Au) is the most malleable metal (can be beaten so thin that light can pass through)."
-    },
-    {
-      id: 3,
-      q_vi: "Câu 3. Kim loại nào sau đây dẫn điện tốt nhất?",
-      q_en: "3. Which of the following metals is the best electrical conductor?",
-      options: [
-        { text_vi: "A. Au.", text_en: "A. Au.", val: 0 },
-        { text_vi: "B. Cu.", text_en: "B. Cu.", val: 1 },
-        { text_vi: "C. Fe.", text_en: "C. Fe.", val: 2 },
-        { text_vi: "D. Ag.", text_en: "D. Ag.", val: 3 },
-      ],
-      correct: 3,
-      explain_vi: "Thứ tự dẫn điện giảm dần của một số kim loại: Ag > Cu > Au > Al > Fe.",
-      explain_en: "Decreasing order of electrical conductivity: Ag > Cu > Au > Al > Fe."
-    },
-    {
-      id: 4,
-      q_vi: "Câu 4. Kim loại được dùng phổ biến để tạo trang sức, có tác dụng bảo vệ sức khỏe là:",
-      q_en: "4. The metal commonly used to make jewelry and protect health is:",
-      options: [
-        { text_vi: "A. Đồng.", text_en: "A. Copper.", val: 0 },
-        { text_vi: "B. Bạc.", text_en: "B. Silver.", val: 1 },
-        { text_vi: "C. Sắt.", text_en: "C. Iron.", val: 2 },
-        { text_vi: "D. Sắt tây.", text_en: "D. Tin plate.", val: 3 },
-      ],
-      correct: 1,
-      explain_vi: "Bạc (Ag) thường được làm trang sức và có đặc tính diệt khuẩn, giúp cản gió độc bảo vệ sức khỏe.",
-      explain_en: "Silver (Ag) is commonly used for jewelry and has antibacterial properties that protect health."
-    },
-    {
-      id: 5,
-      q_vi: "Câu 5. Nhôm được dùng làm vật liệu chế tạo máy bay là do nhôm:",
-      q_en: "5. Aluminum is used as a material for aircraft manufacturing because it:",
-      options: [
-        { text_vi: "A. có nhiệt độ nóng chảy cao.", text_en: "A. has a high melting point.", val: 0 },
-        { text_vi: "B. nhẹ và bền.", text_en: "B. is lightweight and durable.", val: 1 },
-        { text_vi: "C. dẫn điện tốt.", text_en: "C. is a good conductor of electricity.", val: 2 },
-        { text_vi: "D. có tính dẻo.", text_en: "D. is malleable.", val: 3 },
-      ],
-      correct: 1,
-      explain_vi: "Duralumin (hợp kim của nhôm với đồng, mangan, magie) rất nhẹ và bền tương đương thép, dùng chế tạo máy bay.",
-      explain_en: "Duralumin (alloy of aluminum with copper, manganese, magnesium) is very lightweight and durable (similar to steel), used in aviation."
-    }
-  ];
-
-  const assertionQuestions = [
-    {
-      id: "a",
-      text_vi: "(a) Vàng (gold) là kim loại dẻo nhất nên được sử dụng làm đồ trang sức.",
-      text_en: "(a) Gold is the most malleable metal, so it is used to make jewelry.",
-      correct: "Đúng",
-      explain_vi: "Đúng. Vàng rất dẻo và quý hiếm, sáng bóng đẹp mắt.",
-      explain_en: "True. Gold is highly malleable, rare, and beautifully lustrous."
-    },
-    {
-      id: "b",
-      text_vi: "(b) Đồng (copper) dẫn điện kém bạc (silver) nhưng vẫn được sử dụng làm dây dẫn điện trong gia đình do giá thành rẻ hơn.",
-      text_en: "(b) Copper is less conductive than silver but is still used for household wiring because it is cheaper.",
-      correct: "Đúng",
-      explain_vi: "Đúng. Mặc dù bạc dẫn điện tốt hơn đồng, bạc quá đắt đỏ để làm dây dẫn đại trà.",
-      explain_en: "True. Although silver is more conductive than copper, silver is too expensive for widespread wiring."
-    },
-    {
-      id: "c",
-      text_vi: "(c) Giấy bạc được sử dụng để bọc thực phẩm, đồ nướng có thành phần chính là bạc.",
-      text_en: "(c) Aluminium foil used to wrap food and grilled food has silver as its main component.",
-      correct: "Sai",
-      explain_vi: "Sai. Thành phần chính là Nhôm (Aluminium), không phải Bạc (Silver). Gọi là 'giấy bạc' vì có màu trắng bạc.",
-      explain_en: "False. The main component is Aluminium, not Silver. It's called 'foil' or 'giấy bạc' in Vietnamese due to its silvery color."
-    },
-    {
-      id: "d",
-      text_vi: "(d) Kim loại thủy ngân (mercury) điều kiện thường ở trạng thái lỏng, được sử dụng làm nhiệt kế để đo nhiệt độ.",
-      text_en: "(d) Mercury is a liquid metal under normal conditions, used in thermometers to measure temperature.",
-      correct: "Đúng",
-      explain_vi: "Đúng. Thủy ngân giãn nở nhiệt đều đặn và ở thể lỏng ở nhiệt độ thường.",
-      explain_en: "True. Mercury expands uniformly with heat and is liquid at room temperature."
-    },
-    {
-      id: "e",
-      text_vi: "(e) Sắt (iron) dẻo, có độ cứng cao nên được sử dụng làm vật liệu xây dựng.",
-      text_en: "(e) Iron is malleable and highly hard, so it is used as a construction material.",
-      correct: "Sai",
-      explain_vi: "Sai. Sắt nguyên chất thực chất khá mềm và dẻo. Trong xây dựng, người ta sử dụng hợp kim của sắt là Thép hoặc Gang mới có độ cứng cao phù hợp.",
-      explain_en: "False. Pure iron is actually relatively soft and malleable. In construction, alloys of iron (Steel or Cast Iron) are used for high hardness."
-    }
-  ];
+  // scienceQuestions and assertionQuestions are imported from ./data
 
   const handleQuizSubmit = () => {
     let score = 0;
@@ -477,60 +350,110 @@ export default function App() {
               <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
                 <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest">
                   <Sparkles className="w-5 h-5 text-amber-500 animate-pulse" />
-                  <span>Hoạt động khởi động tương tác / Warm-up Activity</span>
+                  <span>
+                    {showEnglish ? (
+                      <>
+                        <strong className="text-indigo-900">WARM-UP ACTIVITY</strong>{" "}
+                        <span className="text-slate-400 text-xs font-normal font-sans">(Hoạt động khởi động tương tác)</span>
+                      </>
+                    ) : (
+                      "Hoạt động khởi động tương tác"
+                    )}
+                  </span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
-                  Quan sát mẫu vật thật và trả lời câu hỏi khởi động
-                </h2>
-                {showEnglish && (
-                  <p className="text-base text-slate-500 font-medium italic -mt-2">
-                    Observe the real physical objects and brainstorm adjectives describing metals.
+                <div>
+                  {showEnglish && (
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-indigo-950 tracking-tight leading-tight mb-2">
+                      Observe the real physical objects and brainstorm adjectives describing metals.
+                    </h2>
+                  )}
+                  <p className="text-base sm:text-lg font-bold text-slate-500">
+                    Quan sát mẫu vật thật và trả lời câu hỏi khởi động.
                   </p>
-                )}
+                </div>
 
                 {/* Physical items grid - Large and beautiful cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 font-sans">
+                  {/* Item 1 */}
                   <div className="bg-amber-50/50 border-2 border-amber-200/60 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
                     <div className="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shadow-xs">🔌</div>
-                    <span className="text-base font-black text-amber-900">Dây đồng (Copper wire)</span>
-                    <span className="text-xs text-slate-400">Dùng làm lõi dẫn điện chính</span>
+                    {showEnglish ? (
+                      <>
+                        <span className="text-lg font-extrabold text-amber-950">Copper wire</span>
+                        <span className="text-xs text-slate-500 font-bold">Dây đồng (Lõi dẫn điện chính)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-base font-black text-amber-900">Dây đồng</span>
+                        <span className="text-xs text-slate-400">Dùng làm lõi dẫn điện chính</span>
+                      </>
+                    )}
                   </div>
+
+                  {/* Item 2 */}
                   <div className="bg-slate-100/50 border-2 border-slate-200 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
                     <div className="w-16 h-16 rounded-2xl bg-slate-200 flex items-center justify-center text-3xl shadow-xs">🍳</div>
-                    <span className="text-base font-black text-slate-900 font-sans">Nồi nhôm (Aluminum pot)</span>
-                    <span className="text-xs text-slate-400 font-sans">Dùng đun nấu thức ăn gia đình</span>
+                    {showEnglish ? (
+                      <>
+                        <span className="text-lg font-extrabold text-slate-950">Aluminum pot</span>
+                        <span className="text-xs text-slate-500 font-bold">Nồi nhôm (Đun nấu thức ăn)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-base font-black text-slate-900">Nồi nhôm</span>
+                        <span className="text-xs text-slate-400">Dùng đun nấu thức ăn gia đình</span>
+                      </>
+                    )}
                   </div>
+
+                  {/* Item 3 */}
                   <div className="bg-yellow-50/50 border-2 border-yellow-200/60 p-6 rounded-2xl flex flex-col items-center text-center space-y-3 shadow-xs hover:shadow-sm transition-all duration-300">
                     <div className="w-16 h-16 rounded-2xl bg-yellow-100 flex items-center justify-center text-3xl shadow-xs">💍</div>
-                    <span className="text-base font-black text-yellow-905">Nhẫn vàng (Gold ring)</span>
-                    <span className="text-xs text-slate-400">Trang sức quý giá lấp lánh</span>
+                    {showEnglish ? (
+                      <>
+                        <span className="text-lg font-extrabold text-yellow-950">Gold ring</span>
+                        <span className="text-xs text-slate-500 font-bold">Nhẫn vàng (Trang sức lấp lánh)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-base font-black text-yellow-905">Nhẫn vàng</span>
+                        <span className="text-xs text-slate-400">Trang sức quý giá lấp lánh</span>
+                      </>
+                    )}
                   </div>
                 </div>
 
                 {/* Large high-contrast question blocks */}
                 <div className="bg-slate-100/80 p-6 rounded-2xl space-y-6 border-l-8 border-indigo-600 shadow-xs">
+                  {/* Question 1 */}
                   <div className="space-y-2">
-                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">Câu hỏi 1 / Question 1:</p>
-                    <p className="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
-                      "Tại sao chúng ta sử dụng đồng làm dây dẫn điện mà không sử dụng sắt?"
+                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">
+                      {showEnglish ? "Question 1 / Câu hỏi 1:" : "Câu hỏi 1:"}
                     </p>
                     {showEnglish && (
-                      <p className="text-sm sm:text-base text-slate-500 italic">
+                      <p className="text-lg sm:text-xl font-extrabold text-indigo-950 leading-relaxed">
                         "Why do we use copper for electrical wiring instead of iron?"
                       </p>
                     )}
+                    <p className={`text-base sm:text-lg text-slate-600 font-medium ${showEnglish ? "pl-3 border-l-2 border-indigo-200 mt-1" : "font-extrabold text-slate-900"}`}>
+                      "Tại sao chúng ta sử dụng đồng làm dây dẫn điện mà không sử dụng sắt?"
+                    </p>
                   </div>
+
+                  {/* Question 2 */}
                   <div className="space-y-2 border-t border-slate-250 pt-5">
-                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">Câu hỏi 2 / Question 2:</p>
-                    <p className="text-base sm:text-lg font-extrabold text-slate-900 leading-relaxed">
-                      "Tại sao các món đồ trang sức chế tác bằng vàng, bạc lại sáng lấp lánh?"
+                    <p className="text-xs sm:text-sm font-black text-indigo-700 uppercase tracking-widest">
+                      {showEnglish ? "Question 2 / Câu hỏi 2:" : "Câu hỏi 2:"}
                     </p>
                     {showEnglish && (
-                      <p className="text-sm sm:text-base text-slate-500 italic">
+                      <p className="text-lg sm:text-xl font-extrabold text-indigo-950 leading-relaxed">
                         "Why are jewelry pieces made of gold and silver so brilliantly shiny and reflective?"
                       </p>
                     )}
+                    <p className={`text-base sm:text-lg text-slate-600 font-medium ${showEnglish ? "pl-3 border-l-2 border-indigo-200 mt-1" : "font-extrabold text-slate-900"}`}>
+                      "Tại sao các món đồ trang sức chế tác bằng vàng, bạc lại sáng lấp lánh?"
+                    </p>
                   </div>
                 </div>
               </div>
@@ -622,24 +545,43 @@ export default function App() {
                           >
                             <div className="flex justify-between items-center gap-4">
                               <div>
-                                <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
-                                {showEnglish && <p className="text-xs sm:text-sm text-indigo-700 font-semibold">{item.title_en}</p>}
+                                {showEnglish ? (
+                                  <>
+                                    <h4 className="font-extrabold text-indigo-950 text-base sm:text-lg">{item.title_en}</h4>
+                                    <p className="text-xs sm:text-sm text-slate-500 font-bold">{item.title_vi}</p>
+                                  </>
+                                ) : (
+                                  <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
+                                )}
                               </div>
                               <button
                                 onClick={() => toggleRevealConcept(item.id)}
-                                className="text-xs sm:text-sm font-bold text-indigo-700 hover:text-white bg-white hover:bg-indigo-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs"
+                                className="text-xs sm:text-sm font-bold text-indigo-700 hover:text-white bg-white hover:bg-indigo-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs shrink-0"
                               >
-                                {isRevealed ? "Thu gọn / Hide" : "Xem chi tiết / Reveal"}
+                                {isRevealed ? (showEnglish ? "Hide / Thu gọn" : "Thu gọn") : (showEnglish ? "Reveal / Xem" : "Xem chi tiết")}
                               </button>
                             </div>
 
                             {isRevealed && (
-                              <div className="mt-4 pt-4 border-t border-indigo-100 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
-                                <p><strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}</p>
-                                {showEnglish && <p className="text-slate-500 italic pl-3 border-l-2 border-indigo-300 text-sm">{item.desc_en}</p>}
-                                <div className="bg-white p-3 rounded-xl border border-indigo-100 flex flex-col gap-1 text-xs sm:text-sm">
-                                  <p><span className="text-indigo-700 font-extrabold">Từ vựng tiếng Việt:</span> {item.vocab_vi}</p>
-                                  {showEnglish && <p><span className="text-sky-700 font-extrabold">Target English:</span> {item.vocab_en}</p>}
+                              <div className="mt-4 pt-4 border-t border-indigo-100 space-y-3 text-sm sm:text-base leading-relaxed">
+                                {showEnglish && (
+                                  <p className="text-slate-900 font-extrabold text-base">
+                                    <span className="text-indigo-900 font-black">Mechanism: </span>
+                                    {item.desc_en}
+                                  </p>
+                                )}
+                                <p className={`pl-3 border-l-2 ${showEnglish ? "border-indigo-200 text-slate-550 text-sm font-semibold" : "border-indigo-300 text-slate-800 font-medium"}`}>
+                                  <strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}
+                                </p>
+                                <div className="bg-white p-3 rounded-xl border border-indigo-100 flex flex-col gap-1.5 text-xs sm:text-sm">
+                                  {showEnglish && (
+                                    <p className="text-slate-900 font-black">
+                                      <span className="text-sky-800 font-extrabold">Target English:</span> {item.vocab_en}
+                                    </p>
+                                  )}
+                                  <p className="text-slate-500 font-bold">
+                                    <span className="text-indigo-700">Từ vựng tiếng Việt:</span> {item.vocab_vi}
+                                  </p>
                                 </div>
                               </div>
                             )}
@@ -707,24 +649,43 @@ export default function App() {
                           >
                             <div className="flex justify-between items-center gap-4">
                               <div>
-                                <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
-                                {showEnglish && <p className="text-xs sm:text-sm text-rose-700 font-semibold">{item.title_en}</p>}
+                                {showEnglish ? (
+                                  <>
+                                    <h4 className="font-extrabold text-rose-950 text-base sm:text-lg">{item.title_en}</h4>
+                                    <p className="text-xs sm:text-sm text-slate-500 font-bold">{item.title_vi}</p>
+                                  </>
+                                ) : (
+                                  <h4 className="font-extrabold text-slate-900 text-base sm:text-lg">{item.title_vi}</h4>
+                                )}
                               </div>
                               <button
                                 onClick={() => toggleRevealConcept(item.id)}
-                                className="text-xs sm:text-sm font-bold text-rose-700 hover:text-white bg-white hover:bg-rose-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs"
+                                className="text-xs sm:text-sm font-bold text-rose-700 hover:text-white bg-white hover:bg-rose-650 border border-slate-300 px-3.5 py-2 rounded-xl transition-all shadow-xs shrink-0"
                               >
-                                {isRevealed ? "Thu gọn / Hide" : "Xem chi tiết / Reveal"}
+                                {isRevealed ? (showEnglish ? "Hide / Thu gọn" : "Thu gọn") : (showEnglish ? "Reveal / Xem" : "Xem chi tiết")}
                               </button>
                             </div>
 
                             {isRevealed && (
-                              <div className="mt-4 pt-4 border-t border-rose-100 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
-                                <p><strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}</p>
-                                {showEnglish && <p className="text-slate-500 italic pl-3 border-l-2 border-rose-300 text-sm">{item.desc_en}</p>}
-                                <div className="bg-white p-3 rounded-xl border border-rose-100 flex flex-col gap-1 text-xs sm:text-sm">
-                                  <p><span className="text-rose-700 font-extrabold">Từ vựng tiếng Việt:</span> {item.vocab_vi}</p>
-                                  {showEnglish && <p><span className="text-orange-700 font-extrabold">Target English:</span> {item.vocab_en}</p>}
+                              <div className="mt-4 pt-4 border-t border-rose-100 space-y-3 text-sm sm:text-base leading-relaxed">
+                                {showEnglish && (
+                                  <p className="text-slate-900 font-extrabold text-base">
+                                    <span className="text-rose-900 font-black">Mechanism: </span>
+                                    {item.desc_en}
+                                  </p>
+                                )}
+                                <p className={`pl-3 border-l-2 ${showEnglish ? "border-rose-200 text-slate-550 text-sm font-semibold" : "border-rose-300 text-slate-800 font-medium"}`}>
+                                  <strong className="text-slate-900">Cơ chế:</strong> {item.desc_vi}
+                                </p>
+                                <div className="bg-white p-3 rounded-xl border border-rose-100 flex flex-col gap-1.5 text-xs sm:text-sm">
+                                  {showEnglish && (
+                                    <p className="text-slate-900 font-black">
+                                      <span className="text-orange-800 font-extrabold">Target English:</span> {item.vocab_en}
+                                    </p>
+                                  )}
+                                  <p className="text-slate-500 font-bold">
+                                    <span className="text-rose-750">Từ vựng tiếng Việt:</span> {item.vocab_vi}
+                                  </p>
                                 </div>
                               </div>
                             )}
@@ -821,18 +782,18 @@ export default function App() {
                             )
                             .map((item, idx) => (
                               <tr key={idx} className="hover:bg-indigo-50/20 transition-colors">
-                                <td className="p-4 font-extrabold text-slate-900 text-base sm:text-lg">{item.en}</td>
-                                <td className="p-4 font-mono text-xs sm:text-sm text-slate-500">{item.phonetic}</td>
+                                <td className="p-4 font-black text-indigo-950 text-lg sm:text-xl tracking-tight leading-tight">{item.en}</td>
+                                <td className="p-4 font-mono text-xs sm:text-sm text-slate-500 font-semibold">{item.phonetic}</td>
                                 <td className="p-4">
                                   <span className="inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-bold text-xs">
                                     {item.type}
                                   </span>
                                 </td>
-                                <td className="p-4 font-extrabold text-indigo-705 text-base sm:text-lg">{item.vi}</td>
+                                <td className="p-4 font-bold text-slate-500 text-sm sm:text-base">{item.vi}</td>
                                 <td className="p-4 text-slate-600 hidden md:table-cell max-w-sm">
                                   <div className="space-y-1">
-                                    <p className="font-semibold text-slate-800 text-sm sm:text-base">{item.example_en}</p>
-                                    <p className="italic text-xs sm:text-sm text-slate-400">{item.example_vi}</p>
+                                    <p className="font-extrabold text-indigo-900 text-sm sm:text-base leading-tight">{item.example_en}</p>
+                                    <p className="italic text-xs sm:text-sm text-slate-400 font-medium">{item.example_vi}</p>
                                   </div>
                                 </td>
                                 <td className="p-4 text-center">
@@ -1038,7 +999,7 @@ export default function App() {
                             : "bg-white border-slate-200 text-slate-800 hover:bg-slate-50 disabled:opacity-40"
                         }`}
                       >
-                        2. Thêm HCl loãng
+                        2. Thêm HCl loãng / Acid
                       </button>
                       <button
                         onClick={() => setReactionStep(0)}
@@ -1052,9 +1013,14 @@ export default function App() {
 
                   {/* Scientific talk-aloud in English box - Text size boosted */}
                   <div className="bg-slate-900 text-white p-5 rounded-2xl border-2 border-slate-800 space-y-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-indigo-400">Mẫu phát biểu tiếng Anh (CLIL Speak-out)</p>
-                    <p className="text-sm sm:text-base font-semibold italic text-slate-200">
-                      "Look! Bubbles of gas are forming rapidly. This means Hydrogen gas is released. Sắt tác dụng mạnh với dung dịch axit loãng tạo thành bọt khí và giải phóng năng lượng."
+                    <p className="text-xs font-black uppercase tracking-widest text-indigo-400">
+                      {showEnglish ? "CLIL SPEAK-OUT TEMPLATE" : "Mẫu phát biểu tiếng Anh (CLIL Speak-out)"}
+                    </p>
+                    <p className="text-base sm:text-lg font-black italic text-slate-200 leading-normal">
+                      "Look! Bubbles of gas are forming rapidly. This means Hydrogen gas is released."
+                    </p>
+                    <p className="text-xs sm:text-sm text-slate-400 font-medium border-t border-slate-800 pt-1.5">
+                      (Sắt tác dụng mạnh với dung dịch axit loãng tạo thành bọt khí và giải phóng năng lượng.)
                     </p>
                   </div>
                 </div>
@@ -1067,12 +1033,18 @@ export default function App() {
                 <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
                   <h3 className="text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest flex items-center gap-1.5">
                     <Layers className="w-5 h-5 text-indigo-550" />
-                    <span>Luyện tập 1: Cân bằng phương trình hóa học</span>
+                    <span>
+                      {showEnglish ? "PRACTICE 1: CHEMICAL EQUATION BALANCER" : "Luyện tập 1: Cân bằng phương trình hóa học"}
+                    </span>
                   </h3>
 
-                  <p className="text-sm sm:text-base text-slate-600">Điền hệ số chính xác vào ô vuông bên dưới để hoàn thiện phương trình:</p>
+                  <p className="text-sm sm:text-base text-slate-600 font-bold">
+                    {showEnglish 
+                      ? "Fill in the correct coefficient in the box to complete the equation:"
+                      : "Điền hệ số chính xác vào ô vuông bên dưới để hoàn thiện phương trình:"}
+                  </p>
 
-                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl flex items-center justify-center gap-3 font-mono text-base sm:text-xl font-bold text-slate-900 shadow-inner">
+                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl flex items-center justify-center gap-3 font-mono text-base sm:text-xl font-black text-slate-900 shadow-inner">
                     <span>1 Fe</span>
                     <span>+</span>
                     <input
@@ -1094,17 +1066,17 @@ export default function App() {
                       onClick={checkGuidedEquation}
                       className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm px-6 py-3 rounded-xl transition-all shadow-md self-start"
                     >
-                      Kiểm tra kết quả / Verify
+                      {showEnglish ? "Verify Result / Kiểm tra" : "Kiểm tra kết quả"}
                     </button>
                     
                     {guidedEquation.isCorrect === true && (
                       <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
-                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Chính xác! (Fe + 2HCl → FeCl₂ + H₂)
+                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> {showEnglish ? "Correct!" : "Chính xác!"} (Fe + 2HCl → FeCl₂ + H₂)
                       </span>
                     )}
                     {guidedEquation.isCorrect === false && (
                       <span className="text-sm sm:text-base text-rose-700 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
-                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Chưa đúng, hệ số của axit HCl là bao nhiêu?
+                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> {showEnglish ? "Incorrect. Coefficient of HCl is 2." : "Chưa đúng, hệ số của axit HCl là bao nhiêu?"}
                       </span>
                     )}
                   </div>
@@ -1114,12 +1086,18 @@ export default function App() {
                 <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
                   <h3 className="text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest flex items-center gap-1.5">
                     <CheckCircle2 className="w-5 h-5 text-indigo-550" />
-                    <span>Luyện tập 2: Hoàn thiện mẫu câu tiếng Anh</span>
+                    <span>
+                      {showEnglish ? "PRACTICE 2: ENGLISH PHRASE COMPLETION" : "Luyện tập 2: Hoàn thiện mẫu câu tiếng Anh"}
+                    </span>
                   </h3>
 
-                  <p className="text-sm sm:text-base text-slate-600">Hoàn thiện mô tả tính chất hóa học bằng cách điền từ vựng tiếng Anh mục tiêu:</p>
+                  <p className="text-sm sm:text-base text-slate-600 font-bold">
+                    {showEnglish
+                      ? "Complete the sentence describing chemical properties using target vocabulary:"
+                      : "Hoàn thiện mô tả tính chất hóa học bằng cách điền từ vựng tiếng Anh mục tiêu:"}
+                  </p>
 
-                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-sm sm:text-base text-slate-800 leading-relaxed font-bold shadow-inner">
+                  <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl space-y-4 text-base sm:text-lg text-slate-800 leading-relaxed font-black shadow-inner">
                     <p className="flex flex-wrap items-center gap-2">
                       <span>"Active metals react with acid to produce</span>
                       <input
@@ -1127,7 +1105,7 @@ export default function App() {
                         placeholder="e.g. hydrogen"
                         value={guidedFillIn.p1}
                         onChange={(e) => setGuidedFillIn({ p1: e.target.value, p2: "", isCorrect: null })}
-                        className="border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white text-indigo-755 font-black focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all w-32 text-center"
+                        className="border-2 border-indigo-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm bg-white text-indigo-950 font-black focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all w-36 text-center"
                       />
                       <span>gas and soluble salt."</span>
                     </p>
@@ -1138,17 +1116,17 @@ export default function App() {
                       onClick={checkGuidedFillIn}
                       className="bg-indigo-655 hover:bg-indigo-700 text-white font-black text-sm px-6 py-3 rounded-xl transition-all shadow-md self-start"
                     >
-                      Kiểm tra cụm từ / Verify Phrases
+                      {showEnglish ? "Verify Phrase / Kiểm tra" : "Kiểm tra cụm từ"}
                     </button>
 
                     {guidedFillIn.isCorrect === true && (
                       <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
-                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Đúng! Hydrogen (Hydro) là sản phẩm sủi bọt.
+                        <Check className="w-5 h-5 text-emerald-600 shrink-0" /> {showEnglish ? "Correct! Sắt tác dụng giải phóng khí Hydrogen." : "Đúng! Hydrogen (Hydro) là sản phẩm sủi bọt."}
                       </span>
                     )}
                     {guidedFillIn.isCorrect === false && (
                       <span className="text-sm sm:text-base text-rose-700 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
-                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Điền từ thích hợp (vd: hydrogen hoặc hidro)
+                        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> {showEnglish ? "Incorrect. Target word is 'hydrogen'." : "Chưa đúng, từ thích hợp là 'hydrogen'."}
                       </span>
                     )}
                   </div>
@@ -1162,22 +1140,25 @@ export default function App() {
           {/* STEP 4: PRACTICE (GUIDED & INDEPENDENT) */}
           {currentStep === 4 && (
             <div id="step-4-content" className="space-y-8 animate-fade-in">
-              
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Station 1 Card */}
                 <div className="lg:col-span-6 space-y-6">
                   <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
                     <div className="flex justify-between items-center gap-2">
                       <span className="text-xs sm:text-sm font-black text-indigo-750 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl uppercase tracking-wider">
-                        Trạm 1: Thử nghiệm dẫn điện (Conductivity)
+                        {showEnglish ? "Station 1: Conductivity Test" : "Trạm 1: Thử nghiệm dẫn điện"}
                       </span>
                       <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
                     </div>
 
-                    <h3 className="text-xl font-black text-slate-900 leading-tight">
-                      Chọn kim loại để khép mạch điện ảo
+                    <h3 className="text-xl font-black text-indigo-950 leading-tight">
+                      {showEnglish ? "Select a Material to Close the Circuit" : "Chọn kim loại để khép mạch điện ảo"}
                     </h3>
-                    <p className="text-sm text-slate-500">Nhấp chọn các vật mẫu khác nhau để xem bóng đèn có sáng lên rực rỡ hay không:</p>
+                    <p className="text-sm sm:text-base text-slate-500 font-bold leading-normal">
+                      {showEnglish 
+                        ? "Click on specimen materials below to observe if the lightbulb glows brightly:" 
+                        : "Nhấp chọn các vật mẫu khác nhau để xem bóng đèn có sáng lên rực rỡ hay không:"}
+                    </p>
 
                     {/* Circuit representation - Bigger and more interactive */}
                     <div className="bg-slate-100/60 border-2 border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[220px] space-y-6 relative shadow-inner">
@@ -1191,7 +1172,9 @@ export default function App() {
                         }`}>
                           💡
                         </div>
-                        <span className="text-xs text-slate-500 mt-2.5 uppercase font-black tracking-widest">ĐÈN SÁNG / LIGHTBULB</span>
+                        <span className="text-xs text-slate-500 mt-2.5 uppercase font-black tracking-widest">
+                          {showEnglish ? "LIGHTBULB / ĐÈN SÁNG" : "ĐÈN SÁNG / LIGHTBULB"}
+                        </span>
                       </div>
 
                       {/* Circuit path visualization */}
@@ -1232,7 +1215,9 @@ export default function App() {
 
                     {/* Lab notes input for Station 1 */}
                     <div className="space-y-4 pt-3 border-t border-slate-100">
-                      <p className="text-sm font-black text-slate-800 uppercase tracking-widest">Phiếu kết quả Trạm 1:</p>
+                      <p className="text-sm font-black text-slate-800 uppercase tracking-widest">
+                        {showEnglish ? "STATION 1 REPORT SHEET:" : "Phiếu kết quả Trạm 1:"}
+                      </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div className="space-y-1.5">
                           <label className="font-extrabold text-slate-700">Copper (Đồng):</label>
@@ -1241,9 +1226,9 @@ export default function App() {
                             onChange={(e) => setLabReport1({ ...labReport1, copper: e.target.value })}
                             className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold"
                           >
-                            <option value="">-- Chọn hiện tượng --</option>
-                            <option value="glow">Đèn phát sáng (Dẫn điện)</option>
-                            <option value="no_glow">Đèn tắt (Không dẫn điện)</option>
+                            <option value="">-- {showEnglish ? "Select Observation" : "Chọn hiện tượng"} --</option>
+                            <option value="glow">Đèn phát sáng / Glows (Dẫn điện)</option>
+                            <option value="no_glow">Đèn tắt / No glow (Không dẫn điện)</option>
                           </select>
                         </div>
                         <div className="space-y-1.5">
@@ -1253,9 +1238,9 @@ export default function App() {
                             onChange={(e) => setLabReport1({ ...labReport1, wood: e.target.value })}
                             className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold"
                           >
-                            <option value="">-- Chọn hiện tượng --</option>
-                            <option value="glow">Đèn phát sáng (Dẫn điện)</option>
-                            <option value="no_glow">Đèn tắt (Không dẫn điện)</option>
+                            <option value="">-- {showEnglish ? "Select Observation" : "Chọn hiện tượng"} --</option>
+                            <option value="glow">Đèn phát sáng / Glows (Dẫn điện)</option>
+                            <option value="no_glow">Đèn tắt / No glow (Không dẫn điện)</option>
                           </select>
                         </div>
                       </div>
@@ -1267,21 +1252,25 @@ export default function App() {
                 <div className="lg:col-span-6 space-y-6">
                   <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
                     <div className="flex justify-between items-center gap-2">
-                      <span className="text-xs sm:text-sm font-black text-rose-750 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl uppercase tracking-wider">
-                        Trạm 2: Đẩy kim loại thế mạng (Displacement)
+                      <span className="text-xs sm:text-sm font-black text-rose-755 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl uppercase tracking-wider">
+                        {showEnglish ? "Station 2: Metal Displacement Reaction" : "Trạm 2: Đẩy kim loại thế mạng"}
                       </span>
                       <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping shrink-0"></span>
                     </div>
 
-                    <h3 className="text-xl font-black text-slate-900 leading-tight">
-                      Phản ứng đẩy kim loại: Zn + CuSO₄
+                    <h3 className="text-xl font-black text-indigo-950 leading-tight">
+                      {showEnglish ? "Displacement Reaction: Zn + CuSO₄" : "Phản ứng đẩy kim loại: Zn + CuSO₄"}
                     </h3>
-                    <p className="text-sm text-slate-500">Thêm thanh Kẽm vào dung dịch muối Đồng sunfat màu xanh lam:</p>
+                    <p className="text-sm sm:text-base text-slate-500 font-bold leading-normal">
+                      {showEnglish 
+                        ? "Insert Zinc metal bar into blue Copper Sulfate solution:" 
+                        : "Thêm thanh Kẽm vào dung dịch muối Đồng sunfat màu xanh lam:"}
+                    </p>
 
                     {/* Reaction beaker simulation - Larger and cleaner */}
                     <div className="bg-slate-100/60 border-2 border-slate-200 rounded-2xl p-8 flex flex-col items-center justify-center min-h-[220px] space-y-6 relative shadow-inner">
                       
-                      <div className="w-32 h-32 border-4 border-slate-350 rounded-b-2xl relative overflow-hidden bg-white shadow-xs">
+                      <div className="w-32 h-32 border-4 border-slate-355 rounded-b-2xl relative overflow-hidden bg-white shadow-xs">
                         
                         {/* CuSO4 blue solution with color fade */}
                         <div className={`absolute inset-x-0 bottom-0 h-24 transition-all duration-1000 ${
@@ -1318,7 +1307,9 @@ export default function App() {
 
                     {/* Equation displacement check */}
                     <div className="space-y-4 pt-3 border-t border-slate-100">
-                      <p className="text-sm font-black text-slate-800 uppercase tracking-wider">Viết phương trình hóa học (CLIL Lab):</p>
+                      <p className="text-sm font-black text-slate-800 uppercase tracking-wider">
+                        {showEnglish ? "WRITE CHEMICAL REACTION (CLIL LAB):" : "Viết phương trình hóa học (CLIL Lab):"}
+                      </p>
                       
                       <div className="space-y-3">
                         <select
@@ -1326,7 +1317,7 @@ export default function App() {
                           onChange={(e) => setLabReport2({ znCu: e.target.value, isCorrect: null })}
                           className="w-full border-2 border-slate-200 rounded-xl p-3 bg-slate-50 focus:bg-white text-sm font-bold text-slate-800"
                         >
-                          <option value="">-- Chọn phương trình phản ứng thế đúng --</option>
+                          <option value="">-- {showEnglish ? "Select correct chemical equation" : "Chọn phương trình phản ứng thế đúng"} --</option>
                           <option value="zn_cu">Zn + CuSO₄ → ZnSO₄ + Cu ↓ (màu đỏ bám vào kẽm)</option>
                           <option value="cu_zn">Cu + ZnSO₄ → CuSO₄ + Zn (Không xảy ra phản ứng)</option>
                         </select>
@@ -1336,17 +1327,17 @@ export default function App() {
                             onClick={checkLabReport2}
                             className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm px-5 py-3 rounded-xl transition-all shadow-md self-start"
                           >
-                            Xác nhận báo cáo / Check Lab
+                            {showEnglish ? "Confirm Report / Xác nhận" : "Xác nhận báo cáo"}
                           </button>
                           
                           {labReport2.isCorrect === true && (
                             <span className="text-sm sm:text-base text-emerald-700 font-extrabold flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 animate-pulse">
-                              <Check className="w-5 h-5 text-emerald-600 shrink-0" /> Chính xác! Zn hoạt động hóa học mạnh hơn Cu.
+                              <Check className="w-5 h-5 text-emerald-600 shrink-0" /> {showEnglish ? "Correct! Zn is more active than Cu." : "Chính xác! Zn hoạt động hóa học mạnh hơn Cu."}
                             </span>
                           )}
                           {labReport2.isCorrect === false && (
                             <span className="text-sm sm:text-base text-rose-705 font-extrabold flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-xl border border-rose-200">
-                              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> Thử lại với phương trình chính xác.
+                              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> {showEnglish ? "Please select the correct equation." : "Thử lại với phương trình chính xác."}
                             </span>
                           )}
                         </div>
@@ -1373,8 +1364,10 @@ export default function App() {
                 <div className="space-y-8 pt-4">
                   {scienceQuestions.map((q) => (
                     <div key={q.id} className="space-y-3">
-                      <p className="text-base sm:text-lg font-black text-slate-900 leading-relaxed">{q.q_vi}</p>
-                      {showEnglish && <p className="text-sm text-slate-500 italic -mt-1">{q.q_en}</p>}
+                      <p className="text-base sm:text-lg font-black text-slate-900 leading-relaxed">
+                        {showEnglish ? q.q_en : q.q_vi}
+                      </p>
+                      {showEnglish && <p className="text-sm font-semibold text-slate-500 -mt-1">{q.q_vi}</p>}
                       
                       <div className="grid grid-cols-1 gap-3 pt-1">
                         {q.options.map((opt, oIdx) => {
@@ -1395,7 +1388,15 @@ export default function App() {
                                   : ""
                               }`}
                             >
-                              <span>{opt.text_vi} {showEnglish && <span className="opacity-80 italic text-xs sm:text-sm">({opt.text_en})</span>}</span>
+                              <span>
+                                {showEnglish ? (
+                                  <span className="font-extrabold text-sm sm:text-base">
+                                    {opt.text_en} <span className="opacity-80 font-medium text-xs sm:text-sm">({opt.text_vi})</span>
+                                  </span>
+                                ) : (
+                                  <span>{opt.text_vi}</span>
+                                )}
+                              </span>
                               {quizSubmitted && isCorrectAns && (
                                 <Check className="w-5 h-5 text-emerald-750 shrink-0" />
                               )}
@@ -1406,8 +1407,14 @@ export default function App() {
 
                       {quizSubmitted && (
                         <div className="bg-slate-100/80 p-4 rounded-xl border-l-4 border-indigo-650 text-sm sm:text-base leading-relaxed text-slate-750">
-                          <p><strong className="text-slate-900">Giải thích:</strong> {q.explain_vi}</p>
-                          {showEnglish && <p className="text-slate-500 italic mt-1">{q.explain_en}</p>}
+                          {showEnglish ? (
+                            <>
+                              <p><strong className="text-slate-900">Explanation:</strong> {q.explain_en}</p>
+                              <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">Giải thích: {q.explain_vi}</p>
+                            </>
+                          ) : (
+                            <p><strong className="text-slate-900">Giải thích:</strong> {q.explain_vi}</p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1416,12 +1423,12 @@ export default function App() {
                   {/* Câu 6: Đánh giá nhận định Đúng / Sai */}
                   <div className="border-t-2 border-slate-100 pt-8 space-y-5">
                     <div className="space-y-2">
-                      <p className="text-base sm:text-lg font-black text-slate-900 leading-relaxed">
-                        Câu 6. Đánh dấu “Đúng” hoặc “Sai” vào ô nhận định dưới đây.
+                      <p className="text-base sm:text-lg font-black text-indigo-950 leading-relaxed">
+                        {showEnglish ? "Question 6. Mark \"True\" or \"False\" for the assertions below." : "Câu 6. Đánh dấu “Đúng” hoặc “Sai” vào ô nhận định dưới đây."}
                       </p>
                       {showEnglish && (
-                        <p className="text-sm text-slate-500 italic">
-                          Question 6. Mark "True" or "False" for the assertions below. Correct the false statements.
+                        <p className="text-sm font-semibold text-slate-500">
+                          Câu 6. Nhận định Đúng / Sai về tính chất của kim loại.
                         </p>
                       )}
                     </div>
@@ -1430,11 +1437,11 @@ export default function App() {
                       <table className="min-w-full divide-y divide-slate-250 text-left">
                         <thead className="bg-slate-50">
                           <tr>
-                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider w-3/5">
-                              Nhận định / Assertion
+                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-indigo-900 uppercase tracking-wider w-3/5">
+                              {showEnglish ? "Assertion / Nhận định" : "Nhận định / Assertion"}
                             </th>
-                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-slate-600 uppercase tracking-wider text-center w-2/5 font-mono">
-                              Đánh giá / Evaluation
+                            <th scope="col" className="px-5 py-4 text-xs sm:text-sm font-black text-indigo-900 uppercase tracking-wider text-center w-2/5 font-mono">
+                              {showEnglish ? "Evaluation / Đánh giá" : "Đánh giá / Evaluation"}
                             </th>
                           </tr>
                         </thead>
@@ -1445,8 +1452,10 @@ export default function App() {
                             return (
                               <tr key={item.id} className="hover:bg-slate-50/55 transition-colors">
                                 <td className="px-5 py-5 space-y-2">
-                                  <p className="text-sm sm:text-base font-extrabold text-slate-850 leading-relaxed">{item.text_vi}</p>
-                                  {showEnglish && <p className="text-xs sm:text-sm text-slate-400 italic">{item.text_en}</p>}
+                                  <p className="text-sm sm:text-base font-extrabold text-slate-900 leading-relaxed">
+                                    {showEnglish ? item.text_en : item.text_vi}
+                                  </p>
+                                  {showEnglish && <p className="text-xs sm:text-sm text-slate-500 font-semibold">{item.text_vi}</p>}
                                   
                                   {quizSubmitted && (
                                     <div className={`mt-3 p-4 rounded-xl text-xs sm:text-sm leading-relaxed ${
@@ -1454,14 +1463,26 @@ export default function App() {
                                     }`}>
                                       <div className="flex items-center gap-2 font-black mb-1.5">
                                         {isCorrect ? (
-                                          <span className="text-emerald-705">✓ Nhận định đúng!</span>
+                                          <span className="text-emerald-705">
+                                            {showEnglish ? "✓ Correct Assertion!" : "✓ Nhận định đúng!"}
+                                          </span>
                                         ) : (
-                                          <span className="text-rose-705">✗ Thử lại nhé!</span>
+                                          <span className="text-rose-705">
+                                            {showEnglish ? "✗ Incorrect, try again!" : "✗ Thử lại nhé!"}
+                                          </span>
                                         )}
-                                        <span className="text-slate-600 font-bold"> (Đáp án chính xác: {item.correct})</span>
+                                        <span className="text-slate-600 font-bold"> 
+                                          {showEnglish ? ` (Correct Answer: ${item.correct})` : ` (Đáp án chính xác: ${item.correct})`}
+                                        </span>
                                       </div>
-                                      <p><strong className="text-slate-900">Giải thích:</strong> {item.explain_vi}</p>
-                                      {showEnglish && <p className="text-slate-500 italic mt-1">{item.explain_en}</p>}
+                                      {showEnglish ? (
+                                        <>
+                                          <p><strong className="text-slate-900">Explanation:</strong> {item.explain_en}</p>
+                                          <p className="text-slate-500 font-medium text-xs mt-1">Giải thích: {item.explain_vi}</p>
+                                        </>
+                                      ) : (
+                                        <p><strong className="text-slate-900">Giải thích:</strong> {item.explain_vi}</p>
+                                      )}
                                     </div>
                                   )}
                                 </td>
@@ -1476,7 +1497,7 @@ export default function App() {
                                           : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
                                       }`}
                                     >
-                                      Đúng
+                                      {showEnglish ? "True / Đúng" : "Đúng"}
                                     </button>
                                     <button
                                       disabled={quizSubmitted}
@@ -1487,7 +1508,7 @@ export default function App() {
                                           : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
                                       }`}
                                     >
-                                      Sai
+                                      {showEnglish ? "False / Sai" : "Sai"}
                                     </button>
                                   </div>
                                 </td>
@@ -1537,14 +1558,16 @@ export default function App() {
                 <div className="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-sm space-y-5">
                   <div className="flex items-center gap-2.5 text-xs sm:text-sm font-black text-indigo-650 uppercase tracking-widest">
                     <Cpu className="w-5 h-5 text-indigo-500 animate-spin" />
-                    <span>Lập kế hoạch thuyết trình nhóm / Presentation Planner</span>
+                    <span>{showEnglish ? "Presentation Planner / Lập kế hoạch thuyết trình" : "Lập kế hoạch thuyết trình nhóm"}</span>
                   </div>
 
                   <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
-                    Xây dựng slide báo cáo nhanh 2 phút
+                    {showEnglish ? "Build a 2-Minute Presentation Slide" : "Xây dựng slide báo cáo nhanh 2 phút"}
                   </h2>
-                  <p className="text-sm sm:text-base text-slate-500 font-medium">
-                    Chọn một kim loại và tính chất đặc trưng nổi bật của nó, sau đó điền ứng dụng thực tế để hệ thống tự ghép thành câu thuyết trình tiếng Anh chuẩn CLIL.
+                  <p className="text-sm sm:text-base text-slate-500 font-bold leading-normal">
+                    {showEnglish 
+                      ? "Select a metal, its property, and input a real-world application to generate beautiful CLIL presentation sentences."
+                      : "Chọn một kim loại và tính chất đặc trưng nổi bật của nó, sau đó điền ứng dụng thực tế để hệ thống tự ghép thành câu thuyết trình tiếng Anh chuẩn CLIL."}
                   </p>
 
                   <form onSubmit={handleCreateSlide} className="space-y-5 pt-3">
@@ -1552,7 +1575,9 @@ export default function App() {
                       
                       {/* Property selection */}
                       <div className="space-y-1.5">
-                        <label className="text-sm font-extrabold text-slate-700">Tính chất vật lí / Property:</label>
+                        <label className="text-sm font-extrabold text-slate-700">
+                          {showEnglish ? "Physical Property / Tính chất vật lí:" : "Tính chất vật lí / Property:"}
+                        </label>
                         <select
                           value={selectedPresentationProperty}
                           onChange={(e) => setSelectedPresentationProperty(e.target.value)}
@@ -1567,7 +1592,9 @@ export default function App() {
 
                       {/* Metal selection */}
                       <div className="space-y-1.5">
-                        <label className="text-sm font-extrabold text-slate-700">Kim loại / Metal:</label>
+                        <label className="text-sm font-extrabold text-slate-700">
+                          {showEnglish ? "Metal Specimen / Kim loại:" : "Kim loại / Metal:"}
+                        </label>
                         <select
                           value={selectedPresentationMetal}
                           onChange={(e) => setSelectedPresentationMetal(e.target.value)}
@@ -1583,11 +1610,13 @@ export default function App() {
 
                     {/* Sentence builder */}
                     <div className="space-y-1.5">
-                      <label className="text-sm font-extrabold text-slate-700">Ứng dụng thực tế cụ thể của bạn / Application details:</label>
+                      <label className="text-sm font-extrabold text-slate-700">
+                        {showEnglish ? "Real-world Application / Ứng dụng thực tế:" : "Ứng dụng thực tế cụ thể của bạn / Application details:"}
+                      </label>
                       <textarea
                         value={presentationApplication}
                         onChange={(e) => setPresentationApplication(e.target.value)}
-                        placeholder="Ví dụ: manufacturing electrical wires, crafting premium royal jewelry decoration..."
+                        placeholder={showEnglish ? "e.g., manufacturing electrical wires, crafting premium royal jewelry decoration..." : "Ví dụ: manufacturing electrical wires, crafting premium royal jewelry decoration..."}
                         className="w-full border-2 border-slate-200 rounded-xl p-4 text-sm sm:text-base focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all focus:outline-none min-h-[90px] font-medium"
                       />
                     </div>
@@ -1596,7 +1625,7 @@ export default function App() {
                       type="submit"
                       className="bg-indigo-650 hover:bg-indigo-700 text-white font-black text-sm sm:text-base px-6 py-4 rounded-xl transition-all shadow-md duration-300 w-full"
                     >
-                      Tạo Slide báo cáo / Generate Presentation Slide
+                      {showEnglish ? "Generate Presentation Slide / Tạo Slide báo cáo" : "Tạo Slide báo cáo / Generate Presentation Slide"}
                     </button>
                   </form>
                 </div>
